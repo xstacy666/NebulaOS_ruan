@@ -1,5 +1,19 @@
 # Nebula OS Changelog — POCO Pad 5G (`ruan`) & Redmi Pad Pro (`dizi`)
 
+## Build 3.0 (Global OxygenOS 17 Rebase & Stock Global Vendor)
+- **OnePlus Pad Global Base Migration**:
+  - Replaced legacy Chinese ColorOS base with official **OnePlus Pad Global (`OPD2514`) OxygenOS 17** base (`system_a`, `system_ext_a`, `product_a`, `odm_a`).
+  - Purged all Kaorios Toolbox, Chinese telemetry, regional lockouts, and KeKe account dependencies.
+  - Native Google Play Store & Services (GMS) ecosystem with full Google account integration.
+  - Official OnePlus Tablet Experience: OnePlus Launcher with dynamic taskbar, Notes, Gallery, Weather, OPSynergy, HeyCast, PadConnect, and MyDevices.
+- **Stock Global Vendor & Keymaster Fix**:
+  - Replaced problematic Chinese vendor (`WFSCNXM`) with pure **Stock Global Vendor & Vendor DLKM** (`OS3.0.306.0.WFSINXM`).
+  - Fixed keystore2 infinite crash loop and boot freeze at "Optimizing apps 99%".
+  - Native Qualcomm SM7435 hardware services, Keymint HAL, Gatekeeper, and 120Hz display refresh rate.
+- **Unified Dynamic Partition & Flashing Pipeline**:
+  - Repacked 8.22 GB sparse unified `super.img` via `lpmake` into Qualcomm dynamic group `qti_dynamic_partitions_a`.
+  - Updated Termux automated flashing pipeline (`termux_flash.sh`) with clean stock metadata format.
+
 ## Build 2.2 (Dynamic Unlocker & Full Hardware Stack Integration)
 - **Dynamic Lockscreen Unlocker (Zero Hardcoding)**:
   - Bytecode restored to 100% stock OEM ColorOS `SystemUI.apk` (`classes3.dex` offsets `0x42f1f4` and `0x4208f4`).

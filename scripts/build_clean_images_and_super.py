@@ -87,6 +87,7 @@ for job in jobs:
         "-zlz4hc,9",
         "-C4096",
         "--all-root",
+        "--workers=2",
         f"--mount-point={mp}"
     ]
     if fc and os.path.exists(fc):
