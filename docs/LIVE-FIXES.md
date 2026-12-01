@@ -360,3 +360,18 @@ Remaining harmless warnings: `omni_mind_business_not_supported` (reminders/todo 
 - UMS, AIWidgets, OplusGames (Telegram Game Assistant 11.1.2), game_settings,
   CardService, HeyCast (Telegram global screen-mirroring build), SceneService,
   HeyTapSpeechAssist, OVoiceManagerSkillService, AIMemory
+
+## 26. Real Sound Technology (Dirac / OReality) crash — ROOT CAUSE + FIX (2026-12-01)
+```
+FATAL EXCEPTION: com.android.settings
+ComponentInfo{com.android.settings/com.oplus.partners.dirac.activity.NewDiracMainActivity}
+Caused by: java.lang.ClassCastException:
+  com.google.android.material.appbar.COUIAppBarLayout cannot be cast to
+  com.google.android.material.appbar.AppBarLayout
+  at NewDiracMainActivity.initViews(SourceFile:178)
+```
+Fix: decompiled Settings.apk, patched `smali/com/oplus/partners/dirac/activity/NewDiracMainActivity.smali`
+- field `mAppBarLayout` type → `Lcom/google/android/material/appbar/COUIAppBarLayout;`
+- `check-cast` at initViews → `COUIAppBarLayout` (field is assigned but never used; dead code)
+- Rebuilt classes.dex and swapped into original Settings.apk (resources/signature preserved)
+- Baked into `trees/system_ext/priv-app/Settings/Settings.apk`
