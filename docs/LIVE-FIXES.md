@@ -197,3 +197,40 @@ Note: `my_stock` is a standalone partition mounted at `/my_stock`, NOT `/system/
 - No Game Center/Space found in v106 trees or donor.
 - Game Space is likely built into ColorOS settings but needs a feature flag.
 - Needs investigation.
+
+### Investigation notes (screen casting, reality audio, Oppo AI, app market)
+
+#### Screen casting (shows TV but doesn't play)
+- HeyCast (com.oplus.cast) and OPSynergy (com.oplus.linker) present and enabled.
+- WfdService (system) running. No avc denials in logcat.
+- Needs live reproduction with logcat capture during casting attempt.
+
+#### Screen sharing (share my screen / watch someone's screen)
+- ShareScreen (com.coloros.sharescreen) present and enabled.
+- Needs live reproduction.
+
+#### Reality audio (O-Reality)
+- AudioEffectCenter present. O-Reality audio effects are part of Dolby/AudioEffectCenter.
+- Needs live reproduction during audio playback.
+
+#### Oppo AI missing in Settings
+- AIUnit (com.oplus.aiunit) installed and running.
+- Settings has personal_assist entry (id=b9, key="personal_assist") using TopLevelSmartServicePreferenceController.
+- Entry may be conditionally hidden by the controller's isAvailable() check.
+- Needs investigation of the controller's availability logic.
+
+#### App Market "blocked from internet access"
+- com.heytap.market (India region, v26.8.60_IN) has INTERNET permission granted.
+- Device has internet connectivity (ping 8.8.8.8 works).
+- No appops restrictions found.
+- Likely a region/server mismatch or app-level restriction.
+- Needs live logcat during market launch.
+
+#### Utilities page in Tablet Manager
+- No TabletManager app found in trees. May be a system service or settings page.
+- Needs identification of the correct component.
+
+#### Game features missing
+- No Game Center/Space found in v106 trees or donor.
+- Game Space is likely built into ColorOS settings but needs a feature flag.
+- Needs investigation.
