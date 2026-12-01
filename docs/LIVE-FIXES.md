@@ -234,3 +234,10 @@ Note: `my_stock` is a standalone partition mounted at `/my_stock`, NOT `/system/
 - No Game Center/Space found in v106 trees or donor.
 - Game Space is likely built into ColorOS settings but needs a feature flag.
 - Needs investigation.
+
+## 14. SELinux fixes for ShareScreen and IDmtpService
+
+- ShareScreen (com.coloros.sharescreen): priv_app denied read on vendor_system_prop → added `(allow priv_app vendor_system_prop (file (read open getattr)))`.
+- zygote denied read on vendor_default_prop and vendor_system_prop → added allow rules.
+- IDmtpService (Device Connect): system_app denied find on default_android_hwservice → added `(allow system_app default_android_hwservice (hwservice_manager (find)))`.
+- Rebuilt all EROFS images + super.img; packages updated.
