@@ -241,3 +241,9 @@ Note: `my_stock` is a standalone partition mounted at `/my_stock`, NOT `/system/
 - zygote denied read on vendor_default_prop and vendor_system_prop → added allow rules.
 - IDmtpService (Device Connect): system_app denied find on default_android_hwservice → added `(allow system_app default_android_hwservice (hwservice_manager (find)))`.
 - Rebuilt all EROFS images + super.img; packages updated.
+
+## 15. Oppo AI (personal_assist) enabled
+
+- Root cause: `oplus.software.personal_assist_enable` feature flag was not set, so Settings hid the OPPO AI entry (personal_assist preference using TopLevelSmartServicePreferenceController).
+- Fix: Added `<oplus-feature name="oplus.software.personal_assist_enable"/>` to `com.oplus.oplus-feature.xml` and `<feature name="oplus.software.personal_assist_enable"/>` to `com.oplus.android-features.xml`.
+- Rebuilt all EROFS images + super.img; packages updated.
