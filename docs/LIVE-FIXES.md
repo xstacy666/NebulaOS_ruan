@@ -375,3 +375,17 @@ Fix: decompiled Settings.apk, patched `smali/com/oplus/partners/dirac/activity/N
 - `check-cast` at initViews → `COUIAppBarLayout` (field is assigned but never used; dead code)
 - Rebuilt classes.dex and swapped into original Settings.apk (resources/signature preserved)
 - Baked into `trees/system_ext/priv-app/Settings/Settings.apk`
+
+## 27. Final batch (2026-12-01)
+- Breeno "cannot work on this device": caused by MSP SDK BrandEnvActivity, which exists
+  solely to show that dialog on non-OPPO brands. Disabled via sysconfig:
+  `trees/system_ext/etc/sysconfig/disable_breeno_brandcheck.xml`
+- Breeno Memory crash: `UnsatisfiedLinkError` for `libsqlcipher.so`. Donor sidecar libs
+  (`lib/arm64/*.so`) were never copied into our tree. Added for AIMemory + HeyTapSpeechAssist.
+- Dirac crash: patched `NewDiracMainActivity` cast COUIAppBarLayout; baked into Settings.apk.
+- Lockscreen widgets: fixed by UMS/CardService restore (verified working).
+- Mini capsule / live capsule: enabled all `mini_capsule_*` settings + `aod_media_support`.
+- AOD: NOT FIXABLE — panel doze brightness hardcoded 0.0 (`mScreenBrightnessDozeConfig=0.0`).
+- Google login in OPPO account: NOT FIXABLE locally — option comes from account server;
+  all available Account Center APKs are CN variants (donor + Telegram channel).
+- Link account still fails with account SDK error -200 / null tokens (CN server mismatch).
