@@ -247,3 +247,116 @@ Note: `my_stock` is a standalone partition mounted at `/my_stock`, NOT `/system/
 - Root cause: `oplus.software.personal_assist_enable` feature flag was not set, so Settings hid the OPPO AI entry (personal_assist preference using TopLevelSmartServicePreferenceController).
 - Fix: Added `<oplus-feature name="oplus.software.personal_assist_enable"/>` to `com.oplus.oplus-feature.xml` and `<feature name="oplus.software.personal_assist_enable"/>` to `com.oplus.android-features.xml`.
 - Rebuilt all EROFS images + super.img; packages updated.
+
+## 16. CRITICAL: App Market "blocked from internet access" — ROOT CAUSE + FIX (2026-12-01)
+
+### Root cause (confirmed on live device)
+```
+com.nearme.network.exception.BaseDALException: Unexpected char 0xae at 10 in cpu-info value: Snapdragon® 7s Gen 2 Mobile Platform
+Caused by: java.lang.IllegalArgumentException: Unexpected char 0xae
+  at com.market.exp.network.ExpCacheTapHttpEngine.execute(SourceFile:118)
+  at com.market.exp.network.ExpNetRequireCacheStore.execute(SourceFile:187)
+```
+The market sends the SoC name as an **HTTP header**. The ROM's `ro.product.cpuinfo` and
+`ro.product.oplus.cpuinfo` contained the **® (U+00AE)** registered-mark character, which
+is illegal in an HTTP header. OkHttp threw on **every** network request → market showed
+"blocked from internet access". NOT a firewall, NOT permissions, NOT region.
+
+Source (perms were all fine):
+- `QUERY_ALL_PACKAGES: granted=true`
+- `INSTALL_PACKAGES / DELETE_PACKAGES / REQUEST_INSTALL_PACKAGES: granted=true`
+- ConnectivityService granted INTERNET network requests for uid 10199
+
+### Fix
+1. LIVE: `resetprop ro.product.cpuinfo "Snapdragon 7s Gen 2 Mobile Platform"`
+            `resetprop ro.product.oplus.cpuinfo "Snapdragon 7s Gen 2 Mobile Platform"`
+2. PERMANENT (baked): `trees/system/my_product/build.prop` lines 64 & 228 changed from
+   `Snapdragon® 7s Gen 2 Mobile Platform` → `Snapdragon 7s Gen 2 Mobile Platform`
+
+### Verification (LIVE — PASS)
+- `Unexpected char 0xae` count after relaunch: **0**
+- `ONET_BaseTransaction: notifySuccess` on all requests
+- Screenshot: full Indian storefront loads (ChatGPT/CapCut/WhatsApp/Instagram/Snapchat, Install buttons)
+
+### Secondary market issue (still open)
+- `PackageManager$NameNotFoundException: com.coloros.mcs` → push registration fails.
+  ROM has `com.heytap.mcs` instead. Need to decide whether to add an alias/stub or
+  leave push disabled (browsing/downloads work without it).
+- "Update" tab shows recommendation list with Install buttons, not detected updates.
+  Need to determine if this is normal (no updates available) or a signature/version detection issue.
+
+## 17. Device identity — verified correct (no Moto kernel)
+- `uname -r` = `5.10.269-caramel-v2` ✅ (our v106 boot chain)
+- `ro.build.version.release` = 17, SDK 37 ✅
+- `ro.product.board` = `parrot`, model `24074PCD2I` ✅
+- NOTE: earlier `5.15.189` / `eqe` readings were the HOST Moto Edge 50 Pro leaking
+  through a broken unquoted `$*` in the adb helper. Fixed helper; no wrong kernel flashed.
+
+## 18. Lag investigation (in progress)
+- `MemAvailable` = 3.0 GB, `SwapFree` = 6.1 GB, CPU 711% idle of 800% → not starvation
+- Display: 120 Hz active (renderFrameRate 120, peak 120, min 60) ✅
+- GPU 975 MHz, zram 8 GB, thermal 27°C → normal
+- Still need: frame-time / jank measurement, check blur effects, check scheduler config
+
+## 19. ADB permanent connection
+- Paired wireless (guid adb-328358c-IZmIbn), but TLS debug port connects came back `offline`.
+- Fixed by `adb tcpip 5555` over USB → `adb connect <lan-ip>:5555` works.
+- TO DO: bake `/data/adb/service.d/adb_tcp.sh` so port 5555 survives reboot.
+
+## 20. Pending user direction
+- User wants: system/apps to match X9 Ultra dump donor, EXCEPT Breeno (investigate if fixable).
+- MUST retain all existing core fixes (WiFi etc.) — import only missing files, never overwrite.
+- Batch all fixes → single rebuild → single reflash.
+
+## 21. Breeno decision — DROPPED (2026-12-01)
+- CN dump Breeno (HeyTapSpeechAssist 13.2.0) launches but shows "cannot work on this device".
+- Dependencies UMS + CardService installed; remaining blocker is `omni_mind_business_not_supported`.
+- Telegram Breeno 13.5.0beta also CN-based: only 42/7915 strings have English translations.
+- "Global Super" folder is a Moto/Google global base (no OPPO apps at all).
+- Full translation (6221 CJK strings) is not practical → **Breeno stays removed**.
+- Focus shifts to: OPPO AI in Settings + remaining stock features.
+
+## 22. OPPO AI in Settings — ACTUAL ROOT CAUSE + FIX (2026-12-01)
+
+### Root cause (decompiled Settings.apk smali)
+`TopLevelSmartServicePreferenceController.getSupportType()` shows the `personal_assist`
+(pref key "OPPO AI") entry only if an intent resolves:
+- `getAIIntent()` → action `com.oplus.seedling.action.AI_SETTING`, package `com.oplus.pantanal.ums`
+- or `getSmartServiceIntent()` → `oplus.intent.action.BREENO_SETTINGS`, package `com.coloros.sceneservice`
+
+Neither app was installed → `SupportType.NONE` → `getAvailabilityStatus()` returned 3 (hidden).
+The `oplus.software.personal_assist_enable` feature flag added earlier was a RED HERRING.
+
+### Fix
+- Restored `UMS.apk` (com.oplus.pantanal.ums) from X9 Ultra donor to `my_stock/priv-app/UMS/`.
+- Restored `SceneService.apk` (com.coloros.sceneservice) from donor to `my_stock/priv-app/SceneService/`.
+
+### Verification (LIVE — PASS)
+- `pm query-activities -a com.oplus.seedling.action.AI_SETTING` → 1 activity found
+- Screenshot: "OPPO AI" entry visible in Settings home with red dot
+- Screenshot: OPPO AI page renders fully in English — Breeno, Breeno Memory, AI Writer,
+  AI Translate, AI VoiceScribe, PersonaX, AI PCC transparency report
+
+## 23. PersonaX crash — ROOT CAUSE + FIX (2026-12-01)
+```
+FATAL EXCEPTION: main, Process: com.oplus.dmp:persona
+Caused by: java.lang.SecurityException: Failed to find provider
+  com.oplus.sceneservice.scenesprovider for user 0
+```
+Fix: same SceneService.apk restore as above (it owns scenesprovider).
+Verification: PersonaX page now renders fully — data-source toggles (Photos, Calendar,
+Clock, Account, Notifications, Breeno Memory, Breeno Suggestions) all in English.
+
+## 24. Breeno decision REVERSED — KEEP IT (2026-12-01)
+User wants Breeno working. Restored from donor:
+- `HeyTapSpeechAssist.apk` (com.heytap.speechassist) → my_stock/priv-app/
+- `OVoiceManagerSkillService.apk` (com.oplus.ovoicemanager) → my_stock/app/
+- `AIMemory.apk` (com.oplus.aimemory) → my_stock/app/ (Breeno Memory)
+- `CardService.apk`, UMS, SceneService already restored (dependencies)
+Verification: Breeno launches and stays open; "cannot work on this device" toast no longer appears.
+Remaining harmless warnings: `omni_mind_business_not_supported` (reminders/todo data source only).
+
+## 25. Donor imports baked into ROM tree
+- UMS, AIWidgets, OplusGames (Telegram Game Assistant 11.1.2), game_settings,
+  CardService, HeyCast (Telegram global screen-mirroring build), SceneService,
+  HeyTapSpeechAssist, OVoiceManagerSkillService, AIMemory
