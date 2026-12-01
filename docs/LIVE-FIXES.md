@@ -161,3 +161,39 @@ Note: `my_stock` is a standalone partition mounted at `/my_stock`, NOT `/system/
 - dt2s: removed focus-window restriction and last_wake debounce (loosened) to fix double-tap-to-sleep not locking.
 - Launcher: fixed Cloud/MinorsMode position conflict (MinorsMode moved to x=2,y=3); removed empty Breeno resolve block.
 - Rebuilt all EROFS images + super.img + republished package (SHA256SUMS verified).
+
+## 13. New bugs reported (screen casting, reality audio, Oppo AI, app market, tablet manager, game features)
+
+### Screen casting shows TV but doesn't play
+- HeyCast (com.oplus.cast) and OPSynergy (com.oplus.linker) are present and enabled.
+- No SELinux avc denials found in logcat.
+- Likely a runtime service binding issue; needs live logcat during casting attempt.
+
+### Screen sharing (share my screen / watch someone's screen) not working
+- ShareScreen (com.coloros.sharescreen) is present and enabled.
+- Needs live reproduction to identify the failure.
+
+### Reality audio (O-Reality) not working
+- AudioEffectCenter is present.
+- O-Reality audio effects are part of AudioEffectCenter / Dolby.
+- Needs live logcat during audio playback.
+
+### Oppo AI missing in Settings
+- AIUnit (com.oplus.aiunit) is installed and registers settings switch provider.
+- Settings category `com.oplus.settings.category.ia.strengthen_service` is not defined in Settings resources.
+- Need to find the settings overlay or preference XML that defines this category.
+
+### App Market says "blocked from internet access"
+- com.heytap.market (India region) has INTERNET permission granted.
+- Device has internet connectivity (ping 8.8.8.8 works).
+- Might be a region/server mismatch or firewall rule.
+- Needs live logcat during market launch.
+
+### Utilities page doesn't work in Tablet Manager
+- No TabletManager app found in trees; might be a system service or settings page.
+- Needs identification of the correct component.
+
+### All game features missing
+- No Game Center/Space found in v106 trees or donor.
+- Game Space is likely built into ColorOS settings but needs a feature flag.
+- Needs investigation.
