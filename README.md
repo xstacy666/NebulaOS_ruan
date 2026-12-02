@@ -129,6 +129,30 @@ All fixes, configurations, donor APKs, SELinux policies, and hardware guides eng
   - [Hardware Subsystems Guide](docs/HARDWARE_SUBSYSTEMS_GUIDE.md): Wi-Fi 6, Bluetooth, Audio routing, Calls & Mic, Stylus, DT2W
   - [Bugs & Solutions Encyclopedia](docs/BUGS_AND_SOLUTIONS.md): 14 critical porting pitfalls and verified resolutions
   - [AI Agent Instructions](docs/AI_INSTRUCTIONS.md): Turn-key briefing and context for any LLM assistant
+  - [Claude Handoff / Environment Map](docs/CLAUDE_HANDOFF.md): AntiGem paths, tooling and device access for a cold start
+  - [Conversation Archive](docs/conversations/INDEX.md): Full OpenCode session history for this port
+
+---
+
+## 🧭 Workspace & AI Handoff (Claude / Codex / Cursor)
+
+This ROM is developed on an **AntiGem** Android workspace, so nothing lives at
+desktop paths. Before touching anything, read **[`docs/CLAUDE_HANDOFF.md`](docs/CLAUDE_HANDOFF.md)** —
+it maps every path, tool and device endpoint needed to pick the work up cold.
+
+| Item | Path |
+|:---|:---|
+| Repo | `/path/to/workspace` |
+| Home / workspace | `/path/to/workspace` |
+| ROM working tree (~21 GB, not in git) | `/path/to/workspace` |
+| Temp / scratch | `/path/to/workspace` |
+| adb | `/path/to/workspace` (`-s <lan-ip>:5555`) |
+
+- **Conversation archive**: [`docs/conversations/`](docs/conversations/) — every
+  OpenCode session, regenerated with `python3 scripts/export_opencode_history.py`.
+- **Live fix log**: [`docs/LIVE-FIXES.md`](docs/LIVE-FIXES.md) — what is verified
+  live vs. still pending bake into the images.
+- **Never use `/tmp`**; use `/path/to/workspace`.
 
 ---
 

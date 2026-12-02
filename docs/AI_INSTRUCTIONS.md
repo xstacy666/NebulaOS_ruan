@@ -1,5 +1,11 @@
 # Instructions for AI Assistants Working on this Codebase
 
+> **Start here:** [`CLAUDE_HANDOFF.md`](CLAUDE_HANDOFF.md) maps the AntiGem
+> workspace (repo, ROM tree, `adb`, build tools, temp dirs) so you can work without
+> guessing paths. [`LIVE-FIXES.md`](LIVE-FIXES.md) records what is live-verified vs.
+> still pending bake, and [`conversations/`](conversations/INDEX.md) holds the full
+> session history.
+
 If you are an AI assistant tasked with continuing or adapting this port for the OnePlus Pad 4 (OPD) or another ColorOS/OxygenOS build on `ruan`/`dizi`:
 
 ### 1. Mandatory Architecture Constraints
