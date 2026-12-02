@@ -1,0 +1,235 @@
+# build prop start
+ro.oplus.image.my_product.type=23926
+ro.oplus.image.my_product.date=2026-05-06 11:37:50
+ro.oplus.image.my_product.date.utc=1778038670
+ro.oplus.rsa=rsa4-non
+ro.oplus.product.series=Pad
+persist.bluetooth.support.sar=CN
+persist.sys.bluetooth.rssi_offset_of_ap_model=0,0,0,0,0,0,0,+5
+persist.sys.bluetooth.rssi_offset_of_phone=+5
+persist.bluetooth.airpods_support=true
+persist.sys.bluetooth.phone.offset=1
+persist.sys.bluetooth.rssi_distance.balanced=true
+persist.sys.bluetooth.phone.balanced.offset=-5
+persist.bluetooth.spatial_audio_support=true
+persist.sys.oplus.blescan.suspend_scan_indoze=true
+persist.vendor.service.bdroid.ssrlvl=3
+persist.sys.wifi.channel.version=37
+persist.vendor.bluetooth.3rd.lhdcv5.support=true
+persist.bluetooth.ble.bg_cn.ctrl.mode=1
+persist.bluetooth.avrcp.force_error_to_pause=true
+ro.product.oplus.wlan.ko=/vendor/lib/modules/qca_cld3_wlan.ko
+persist.nfc.smartcard.recorder.enable=true
+persist.bluetooth.a2dp_aac_abr.enable=true
+persist.bluetooth.bluetooth_asd_enable=true
+vendor.oplus.sap.interface=wlan2
+persist.sys.oplus.wlan.atpc.qcom_use_iw=true
+persist.bluetooth.rc.drop_auto_play=true
+persist.bluetooth.rc.drop_auto_play_ex=true
+persist.sys.oplus.bt.oob.support=true
+persist.sys.oplus.bt.le_audio=true
+bluetooth.profile.bap.broadcast.assist.enabled=true
+bluetooth.profile.bap.broadcast.source.enabled=true
+bluetooth.profile.bap.unicast.client.enabled=true
+bluetooth.profile.vcp.controller.enabled=true
+bluetooth.profile.csip.set_coordinator.enabled=true
+bluetooth.profile.mcp.server.enabled=true
+bluetooth.profile.ccp.server.enabled=true
+persist.vendor.bluetooth.leaudio_mode=ums-cg
+persist.bluetooth.hfp_available_guard=true
+persist.bluetooth.smart_audio.feature_mask=0x07DA
+persist.sys.bluetooth.le_conn_evt_report_peer_rpa=true
+ro.oplus.custom.uninstall.time=2025-07-30
+ro.preinstall.path=/data/etc/appchannel
+ro.appsflyer.preinstall.path=/data/etc/appchannel/pre_install.appsflyer
+adjust.preinstall.path=/data/etc/appchannel/adjust.preinstall
+io.branch.preinstall.apps.path=/data/etc/appchannel/pre_install_apps.branch
+ro.trackingId.com.lzd.appid=/data/etc/appchannel/lazadaChannel.txt
+ro.trackingId.com.arise.appid=/data/etc/appchannel/ariseChannel.txt
+ro.com.google.gmsversion=17_202606
+ro.com.baidu.searchbox=/data/etc/appchannel/
+persist.sys.timezone=Asia/Kolkata
+persist.sys.oplus.region=Export
+ro.vendor.oplus.version=export
+ro.com.google.clientidbase=android-oppo
+ro.product.locale=en-US
+ro.build.hardware.version=11
+ro.product.supported_versions=23926
+ro.build.version.ota=17.0.0
+ro.build.display.ota=ColorOS 17.0.0
+ro.build.display.id=ColorOS 17.0 (Android 17)
+ro.build.display.id.show=ColorOS 17.0 (Android 17)
+ro.build.display.full_id=ColorOS_17.0.0(ruan)
+ro.product.authentication=24J44PC2K766
+ro.product.oplus.cpuinfo=Snapdragon 8 Gen 3 Mobile Platform
+ro.product.model=OPD2404
+ro.build.product=ruan
+ro.product.name=ruan
+ro.product.device=ruan
+ro.vendor.oplus.market.name=OnePlus Pad 2
+ro.product.marketname=OnePlus Pad 2
+ro.product.oplus.model=OPD2404
+ro.oplus.market.name=OnePlus Pad 2
+ro.oplus.fusionlight=true
+ro.panel.pad_compact_scale=0.7
+ro.build.characteristics=nosdcard,tablet
+persist.sys.recovery.input.rotation=ORIENTATION_270
+ro.panel.pad_orientation=90
+ro.build.version.oplusrom=V17.0.0
+ro.build.version.oplusrom.display=17.0
+ro.build.version.oplusrom.confidential=V17.0.0
+persist.sys.oplus.anim_level=1
+persist.sys.oplus.disableCompressDedup=1
+persist.sys.oplus.disableDefragFiles=1
+debug.sf.disable_client_composition_cache=0
+ro.oplus.audio.detection.support=1
+ro.oplus.audio.ringermodeinfo.feedback.support=1
+ro.oplus.audio.effect.type=none
+ro.config.vc_call_vol_steps=9
+ro.oplus.haptic.lra_value_set=true
+ro.oplus.haptic.lra_range_min=120
+ro.oplus.haptic.lra_range_gap1=124
+ro.oplus.haptic.lra_range_gap2=128
+ro.oplus.haptic.lra_range_gap3=131
+ro.oplus.haptic.lra_range_gap4=136
+ro.oplus.haptic.lra_range_max=140
+ro.oplus.haptic.lra_level_low=122
+ro.oplus.haptic.lra_level_middle=126
+ro.oplus.haptic.lra_level_middle1=130
+ro.oplus.haptic.lra_level_middle2=134
+ro.oplus.haptic.lra_level_high=138
+persist.oplus.a2dp_small_volume=true
+ro.oplus.audio.hdr_switch=1
+ro.oplus.audio.support.ocar=1
+ro.audio.spatializer_enabled=false
+ro.audio.spatializer_type=none
+ro.audio.tablet.mic_type=true
+persist.oplus.audio.spllimit.support=false
+ro.oplus.audio.thermal_control=1
+persist.oplus.software.alertslider.location=1
+persist.oplus.software.audio.right_volume_key=true
+ro.oplus.audio.dolby_multi_config=true
+ro.audio.asyncdump.support=1
+ro.oplus.audio.product.para=22825_20231101_v10
+ro.oplus.audio.voip_record_white_app_support=true
+af.fast_track_multiplier=2
+debug.sf.ignore_hwc_physical_display_orientation=false
+ro.sf.lcd_density=320
+ro.oplus.display.rc.size=66,66,66,66
+persist.oplus.display.vrr=1
+ro.oplus.vpplisttype=new
+ro.oplus.vpp.device.type=pad
+vendor.display.force_tonemapping=1
+persist.sys.renderengine.maxLuminance=500
+persist.vendor.qvr.usb.type=11ax
+vendor.display.smomo_game_support=0
+ro.oplus.media.ovfr=true
+ro.oplus.oiface.gcp.extmode=true
+vendor.display.use_layer_ext=1
+ro.oplus.vrr.pencil.support=1
+ro.dataspace.not.change.support=true
+ro.display.rotation_exit_idle_support=true
+persist.oplus.display.enable_direct_mode=1
+persist.oplus.display.enable_direct_composite=1
+persist.oplus.display.wait_pending_done=0
+ro.oplus.display.lcd_module=1
+ro.color.mode.delay=20
+ro.oplus.vpp.control.by.app=0
+persist.vendor.radio.virtualcomm=1
+persist.wm.extensions.activity_embedding_guard_with_android_15=false
+persist.wm.extensions.enabled=true
+ro.oplus.radio.hide_nr_switch=1
+ro.oplus.audio.support.stepless_volume=false
+ro.radio.noril=no
+ro.vendor.radio.noril=no
+ro.vendor.oplus.radio.multisim.config=dsds
+ro.telephony.default_network=33,33
+ro.oplus.radio.sub_slot_support_sa=1
+ro.oplus.radio.nr_state_smooth_delay_timer=0
+ro.oplus.radio.dual_nr_toggle_enabled=true
+ro.oplus.radio.dual_nr_enabled=true
+persist.settings.large_screen_opt.enabled=true
+ro.oplus.osense.uaf_key_thread_enable=true
+ro.oplus.osense.uaf_enable=true
+ro.oplus.osense.uaf_multi_rtg_enable=true
+ro.oplus.audio.speaker_clean=true
+ro.oplus.audio.ring_output_setting_support=true
+persist.sys.bluetooth.rssi_offset_of_phone=+5
+persist.sys.bluetooth.rssi_offset_of_ap_model=0,0,0,0,0,0,0,+5
+persist.bluetooth.airpods_support=true
+ro.oplus.image.my_product.version=23926_1600_B.1.0.2026050611155137460313.efed49f9
+
+#new
+ro.oplus.display.brightness.min_settings.rm=1,1,25,4.0,0
+# Security defaults
+ro.boot.veritymode=enforcing
+ro.debuggable=0
+ro.secure=1
+ro.adb.secure=1
+#开启5G开关
+ro.oplus.radio.hide_nr_switch=0
+# iOS NFC一碰即传
+ro.oplus.nfc.tap_to_share_with_ios=true
+# 清灰排水
+ro.oplus.audio.speaker_clean=true 
+# 120帧屏幕录制
+ro.media.recorder-max-base-layer-fps=120
+# AI搜索
+ro.oplus.audio.quiet_start=false
+# 高能户外模式
+ro.oplus.ridermode.support_feature_switch=11
+# 高能户外支持增强自动模式屏幕亮度
+ro.oplus.ridermode.auto_enhance_screen_brightness.enable=true
+# 相机延迟拍摄支持
+ro.oplus.camera.defercap.support=1
+ro.oplus.connectivity.oversea=true
+#相册图片相关
+# 开启LivePhoto
+ro.oplus.camera.livephoto.support=1
+# 调试模式图库支持AI水印？
+debug.gallery.support_ai_watermark_master=1
+# 启用水印
+ro.oplus.watermark.betaversiononly.enable=false
+# 相机照片快速分享
+ro.oplus.camera.quickshare.support=1
+#高阶材质、动画模糊增强
+#动画等级为三档，1 为最弱，2 为中等，3 为最强
+ro.oplus.animationlevel=3
+#模糊等级为三档，1 为最弱，2 为中等，3 为最强
+ro.oplus.gaussianlevel=3
+#等级为四档，1 为最强，2 为中等，3 为较弱，4 为最弱
+persist.sys.oplus.anim_level=1
+# 启用壁纸动画
+persist.sys.wallpaperanimation.enable=true 
+#应用语言
+settings_app_locale_opt_in_enabled=true
+#支持32位应用
+ro.sys.oplus_support_app32_version=2
+# 全局Vulkan渲染优化，降低UI渲染负载
+debug.hwui.renderer=skiavk
+# debug.renderengine.backend=skiavkthreaded
+persist.sys.oplus.sensor.sup_game_config_gyro=true
+persist.vendor.oplus.sensor.sup_game_config_gyro=true
+password_free_rus_enabled_from_rus=1
+ro.audio.setux.disable=true
+ro.oplus.audio.compoundUx.support=false
+ro.oplus.audio.uadux.support=false
+ro.vendor.audio.sfx.scenario=false
+ro.vendor.audio.sfx.earadj=true
+
+# Global GMS / Quick Share / VoLTE / Wi-Fi
+ro.opa.eligible_device=true
+ro.opa.device_model_id=ga-oplus-skill-os121-211011
+persist.dbg.volte_avail_ovr=1
+persist.dbg.vt_avail_ovr=1
+persist.dbg.allow_ims_off=1
+persist.dbg.wfc_avail_ovr=1
+ro.oplus.wifi.11be_disabled=0
+
+ro.product.cpuinfo=Snapdragon 7s Gen 2 Mobile Platform
+persist.sys.sf.disable_blurs=0
+persist.sys.oplus.material_blur_switch=false
+ro.surface_flinger.supports_background_blur=1
+ro.surface_flinger.media_panel_bg_blur=1
+ro.launcher.blur.appLaunch=0
+ro.oplus.display.disable.volume_blur=0

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<permissions>
+	<unavailable-feature name="android.hardware.fingerprint"/>
+	<feature name="oplus.obrain.support"/>
+	<feature name="oplus.software.ai_key_multi_enable"/>
+	<feature name="oplus.software.personal_assist_enable"/>
+	<feature name="oplus.software.laser.support"/>
+</permissions>
+<!-- Timestamp 2026-01-13T20:42:39 #1175103 -->

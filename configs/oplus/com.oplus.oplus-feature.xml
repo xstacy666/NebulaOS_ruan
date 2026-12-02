@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<oplus-config>
+    <!-- 自动布局 -->
+    <oplus-feature name="oplus.software.view.autolayout"/>
+    <!-- 虚拟调制解调器支持 -->
+    <oplus-feature name="oplus.software.radio.virtualmodem_support"/>
+    <!-- 禁用缓存 UID -->
+    <oplus-feature name="oplus.software.radio.disabled_cached_uid"/>
+    <!-- 数据评估 3 -->
+    <oplus-feature name="oplus.software.radio.data_eval3"/>
+    <!-- 支持 5G -->
+    <oplus-feature name="oplus.software.radio.support_5g"/>
+    <!-- 平板连接支持 -->
+    <oplus-feature name="oplus.software.padconnect.support"/>
+    <!-- 支持双 NR -->
+    <oplus-feature name="oplus.software.radio.support_dual_nr"/>
+    <!-- 虚拟调制解调器小区信息 -->
+    <oplus-feature name="oplus.software.radio.virtualmodem_cellinfo"/>
+    <!-- 截屏触控笔模块 -->
+    <oplus-feature name="oplus.software.screenshot.touch_stylus_module"/>
+    <!-- 弹性滚动 -->
+    <oplus-feature name="oplus.software.view.spring_over_scroller"/>
+    <!-- 触控板双指 -->
+    <oplus-feature name="oplus.software.touchpad_two_finger"/>
+    <!-- 托管令牌支持 -->
+    <oplus-feature name="oplus.software.escrowtoken.support"/>
+    <!-- 语音唤醒支持 -->
+    <oplus-feature name="oplus.software.audio.voice_wakeup_support"/>
+    <!-- 语音唤醒小布小布支持 -->
+    <oplus-feature name="oplus.software.audio.voice_wakeup_xbxb_support"/>
+    <!-- 语音助手单次支持 -->
+    <oplus-feature name="oplus.software.speechassist.oneshot.support"/>
+    <!-- 应用分辨率自动 -->
+    <oplus-feature name="oplus.software.app_resolution_auto"/>
+    <!-- 应用分辨率切换 -->
+    <oplus-feature name="oplus.software.app_resolution_switch"/>
+    <!-- 应用网络监控开关 -->
+    <oplus-feature name="oplus.software.radio.nwpower_app_network_monitor_switch_enable"/>
+    <!-- 息屏应用网络控制开关 -->
+    <oplus-feature name="oplus.software.radio.nwpower_screenoff_app_net_control_switch_enable"/>
+    <!-- 后台应用网络控制开关 -->
+    <oplus-feature name="oplus.software.radio.nwpower_bg_app_net_control_switch_enable"/>
+    <!-- 口袋工作室支持 -->
+    <oplus-feature name="oplus.software.pocketstudio.support"/>
+    <!-- 上行优先级策略（流媒体） -->
+    <oplus-feature name="oplus.software.radio.ul_priority_policy_stream"/>
+    <!-- 数据评估 4 -->
+    <oplus-feature name="oplus.software.radio.data_eval4"/>
+    <!-- 智能通信 -->
+    <oplus-feature name="oplus.software.radio.smart_commu"/>
+    <!-- 系统网络控制开关 -->
+    <oplus-feature name="oplus.software.radio.nwpower_sys_net_control_switch_enable"/>
+    <!-- 通信场景切换启用 -->
+    <oplus-feature name="oplus.software.radio.comm_scene_switch_enable"/>
+    <!-- AON 防窥禁用 -->
+    <oplus-feature name="oplus.software.aon_ant_peep_disable"/>
+    <!-- AON 硬件启用 -->
+    <oplus-feature name="oplus.hardware.aon_enable"/>
+    <!-- 兼容横屏游戏模式 -->
+    <oplus-feature name="oplus.software.compat.land_game_mode"/>
+    <!-- 检查 7 天进入深度睡眠 -->
+    <oplus-feature name="oplus.software.check_7days_enter_deep_sleep"/>
+    <!-- 自适应平滑动画 -->
+    <oplus-feature name="oplus.software.adaptive_smooth_animation"/>
+    <!-- 网络时间片 -->
+    <oplus-feature name="oplus.software.radio.network_time_slice"/>
+    <!-- 车机手机连接 -->
+    <oplus-feature name="com.oplus.location.car_phone_connection"/>
+    <!-- 虚拟调制解调器 WiFi 网络支持 -->
+    <oplus-feature name="oplus.software.radio.virtualmodem_wifinetwork_support"/>
+    <!-- 指纹闪记启用 -->
+    <oplus-feature name="oplus.software.directservice.finger_flashnotes_enable"/>
+    <!-- 智能 5G 低功耗控制 -->
+    <oplus-feature name="oplus.software.radio.smart5g_Low_Power_control"/>
+    <!-- 智能 5G 速度控制 -->
+    <oplus-feature name="oplus.software.radio.smart5g_speed_control"/>
+    <!-- 启用高刷新率性能 -->
+    <oplus-feature name="oplus.software.performance.enable_high_refresh_rate"/>
+    <!-- 在设置中显示 5G 网络模式选择（SA/NSA 手动切换） -->
+    <oplus-feature name="oplus.software.radio.show_5g_nr_mode"/>
+    <!-- 支持缩放打开微信小程序（多窗口/小窗模式） -->
+    <oplus-feature name="oplus.software.support.zoom.open_wechat_mini_program"/>
+    <!-- 双小窗模式（支持两个小窗同时运行） -->
+    <oplus-feature name="oplus.software.support.zoom.multi_mode"/>
+    <!-- 纸质护眼纹理（模拟纸张质感，减少视觉疲劳） -->
+    <oplus-feature name="oplus.software.display.eyeprotect_paper_texture_support"/>
+    <!-- 数据演出加速（演唱会/大型活动现场网络优化） -->
+    <oplus-feature name="oplus.software.radio.data_concert_accelerate"/>
+    <!-- AI 护眼提醒（检测用眼距离/时长，提醒休息） -->
+    <oplus-feature name="oplus.software.display.ai_eyeprotect_v1_support"/>
+    <oplus-feature name="oplus.software.personal_assist_enable"/>
+    <!-- 智能侧边栏视频助手（视频场景下的快捷工具） -->
+    <oplus-feature name="oplus.software.smart_sidebar_video_assistant"/>
+    <!-- 降低白点值（屏幕暖色调调节，减少蓝光） -->
+    <oplus-feature name="oplus.software.display.reduce_white_point"/>
+    <!-- 直播加速（直播场景网络优先调度） -->
+    <oplus-feature name="oplus.software.radio.livebroadcast_accelerate"/>
+    <!-- 智能循环拖拽（桌面/文件管理便捷操作） -->
+    <oplus-feature name="oplus.software.smart_loop_drag"/>
+    <!-- 王者荣耀清脆振动（游戏专属振动反馈增强） -->
+    <oplus-feature name="oplus.software.vibrator.sgame2_crisp_vibration"/>
+    <!-- 游戏暗色护眼模式（游戏时降低亮度/蓝光） -->
+    <oplus-feature name="oplus.software.display.game_dark_eyeprotect_support"/>
+    <!-- 短按电源键关机（短按直接弹出关机界面，区别于长按） -->
+    <oplus-feature name="oplus.software.short_press_powerkey_shutdown"/>
+    <!-- 风驰游戏内核入口（游戏性能优化引擎） -->
+    <oplus-feature name="oplus.software.game.hummingbird"/>
+    <!-- 游戏芯片（WLAN 游戏专属优化通道） -->
+    <oplus-feature name="oplus.software.wlan.game_chip"/>
+    <!-- 支持备用人脸 -->
+    <oplus-feature name="oplus.hardware.face.alternate_face_support"/>
+</oplus-config>
+<!-- Timestamp 2026-01-04T14:15:21 #1164670 -->
