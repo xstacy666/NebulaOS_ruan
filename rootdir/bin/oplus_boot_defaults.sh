@@ -101,4 +101,7 @@ if [ ! -f /data/local/tmp/.oplus_ui_compiled_v1 ]; then
     ) &
 fi
 
+# Reduce ZRAM page-thrashing / micro-jitter (stock swappiness=100 causes 1.3M+ pgmajfaults)
+echo 50 > /proc/sys/vm/swappiness 2>/dev/null || true
+
 log "boot defaults done: refresh=$(settings get secure oplus_customize_screen_refresh_rate) peak=$(settings get system peak_refresh_rate) model=$DEV_MODEL"

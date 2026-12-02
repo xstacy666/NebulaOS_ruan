@@ -463,7 +463,7 @@
 .method public shouldHideSilentNotification(Lcom/android/systemui/statusbar/notification/collection/PipelineEntry;)Z
     .locals 0
 
-    const/4 p0, 0x1
+    const/4 p0, 0x0
 
     return p0
 .end method
@@ -471,13 +471,7 @@
 .method public final shouldShowSilentNotification()Z
     .locals 0
 
-    sget-object p0, Lcom/oplusos/systemui/common/feature/FeatureOption;->INSTANCE:Lcom/oplusos/systemui/common/feature/FeatureOption;
-
-    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-
-    invoke-static {}, Lcom/oplusos/systemui/common/feature/FeatureOption;->isExpRegion()Z
-
-    move-result p0
+    const/4 p0, 0x1
 
     return p0
 .end method

@@ -233,3 +233,8 @@ ro.surface_flinger.supports_background_blur=1
 ro.surface_flinger.media_panel_bg_blur=1
 ro.launcher.blur.appLaunch=0
 ro.oplus.display.disable.volume_blur=0
+
+# Media live capsule / lockscreen immersive media widget (ROM bake, verified live 2026-12-02)
+persist.debug.mc_always_on=true
+# Disable continuous SurfaceFlinger Unknown RenderIntent trace spam (jitter fix)
+debug.sf.oplus_display_trace.enable=0

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extend_features>
+    <!-- 启用任务栏 -->
+    <app_feature name="com.android.launcher.TASKBAR_ENABLE"/>
+    <!-- 支持设备：OPPO Pencil 2 -->
+    <app_feature name="com.oplus.ipemanager.support_devices" args="String:OPPO Pencil 2"/>
+    <!-- PTC NFC 设置 -->
+    <app_feature name="oplus.ptc.nfc.settings"/>
+    <!-- 设备级别高 -->
+    <app_feature name="com.android.launcher.DEVICE_LEVEL_HIGH"/>
+    <!-- 控制中心快捷设置变形启用 -->
+    <app_feature name="com.android.systemui.qs_deform_enable" args="boolean:true"/>
+    <!-- 腾讯会议媒体加速 -->
+    <app_feature name="com.oplus.mediaturbo.tencent_meeting" args="boolean:true"/>
+    <!-- 内存快照比例（8G:0.51，12G:0.7，16G:0.7） -->
+    <app_feature name="oplus.memory.snapshot_scale" args="String:8-0.51|12-0.7|16-0.7"/>
+    <!-- 腾讯视频耐力媒体加速 -->
+    <app_feature name="com.oplus.mediaturbo.tencent_video_enduring" args="boolean:true"/>
+    <!-- AI 写作输入入口启用 -->
+    <app_feature name="com.oplus.aiwriter.input_entrance_enabled" args="boolean:true"/>
+    <!-- IPE 管理器项目名称：Caihong -->
+    <app_feature name="com.oplus.ipemanager.projectName" args="String:Caihong"/>
+    <!-- 媒体加速转码 -->
+    <app_feature name="com.oplus.mediaturbo.transcoding" args="boolean:true"/>
+    <!-- 图库拼图实况照片 -->
+    <app_feature name="os.graphic.gallery.collage.livephoto" args="boolean:true"/>
+    <!-- 个性化卡片数据挖掘支持 -->
+    <app_feature name="com.oplus.persona.card_datamining_support" args="boolean:true"/>
+    <!-- AI 相机移动壁纸（关闭） -->
+    <app_feature name="com.oplus.wallpapers.ai_camera_movement" args="boolean:true"/>
+    <!-- 全场景 PLC 充电支持 -->
+    <app_feature name="com.oplus.fullscene_plc_charge.support" args="boolean:true"/>
+    <!-- 隔膜触控（增强屏幕触控灵敏度，适用于贴膜或手写笔场景） -->
+    <app_feature name="feature.super_settings_smart_touch.support"/>
+    <!-- 平板互联高分辨率模式（投屏/镜像时启用 2.5K 高画质输出） -->
+    <app_feature name="com.oplus.padconnect.high_resolution" args="boolean:true"/>
+    <!-- 与 Apple Watch 互联支持（健康数据同步等） -->
+    <app_feature name="com.oplus.interconnect.aw.support" args="int:1"/>
+    <!-- 游戏设置总开关（启用游戏空间相关功能） -->
+    <app_feature name="com.coloros.gamesettings.support" args="boolean:true"/>
+    <!-- 游戏肩键/压感按键支持（识别实体肩键） -->
+    <app_feature name="feature.support.game.ASSIST_KEY"/>
+    <!-- AI 游戏辅助 4.0 - MLBB（无尽对决）专项优化 -->
+    <app_feature name="feature.support.game.AI_PLAY_version4_mlbb"/>
+    <!-- AI 游戏辅助 4.0 - 音频识别（听声辨位，自动提示敌人方位） -->
+    <app_feature name="feature.support.game.AI_PLAY_version4_audio"/>
+    <!-- AI 游戏辅助 4.0 通用框架 -->
+    <app_feature name="feature.support.game.AI_PLAY_version4"/>
+    <!-- 游戏直播助手（允许游戏画面低延迟推流） -->
+    <app_feature name="com.oplus.mediaturbo.game_live" args="boolean:true"/>
+    <!-- 支持实况照片设为动态壁纸 -->
+    <app_feature name="com.oplus.wallpapers.livephoto_wallpaper" args="boolean:true"/>
+    <!-- 实况壁纸支持 4K 分辨率 -->
+    <app_feature name="com.oplus.wallpapers.livephoto_wallpaper_support_4k" args="boolean:true"/>
+    <!-- 实况壁纸支持 HDR 显示 -->
+    <app_feature name="com.oplus.wallpapers.livephoto_wallpaper_support_hdr" args="boolean:true"/>
+    <!-- 微信视频通话增强（优化上行带宽及降噪） -->
+    <app_feature name="com.oplus.mediaturbo.wechat_videoCalling" args="boolean:true"/>
+    <!-- 侧边栏声音分轨助手（多应用音量独立控制） -->
+    <app_feature name="com.oplus.smartmediacontroller.lss_assistant_enable" args="boolean:true"/>
+    <!-- 旁路充电（PLC 协议，高功率快充握手支持） -->
+    <app_feature name="com.oplus.plc_charge.support">
+        <StringList args="true"/>
+    </app_feature>
+    <!-- 有线反向充电（OTG 输出给其他设备供电） -->
+    <app_feature name="com.oplus.reversecharge" args="boolean:true"/>
+    <!-- AI 妙绘（端侧 AI 绘画模型） -->
+    <app_feature name="com.oplus.aipaint" args="boolean:true"/>
+    <!-- AI 妙绘功能总开关 -->
+    <app_feature name="com.oplus.aipaint.function_switch" args="boolean:true"/>
+    <!-- 设置页面“AI 智能设置”入口（语音/文字指令调参） -->
+    <app_feature name="com.oplus.setting.ai.action.SETTING_ENTRANCE"/>
+    <!-- 关于本机显示内核构建时间 -->
+    <app_feature name="com.android.settings.kernel_version_show_time"/>
+    <!-- 投屏不限制帧率（如无线投屏可输出 120Hz） -->
+    <app_feature name="com.oplus.cast.unlimit_refresh_rate" args="int:1"/>
+    <!-- 启用 Google Cast / Chromecast SDK 支持 -->
+    <app_feature name="com.oplus.cast.support_googlecast_sdk" args="int:1"/>
+</extend_features>
+<!-- Timestamp 2026-01-10T12:51:13 #1181566 -->
