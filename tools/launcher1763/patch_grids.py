@@ -25,10 +25,10 @@ SMALI = os.path.join("smali_classes2", "rkb.smali")
 METHOD_HEADER = ".method public static d()Ljava/util/ArrayList;"
 MARKER = "# nebula-grid-presets"
 
-# (rows, columns) in picker order. The first entry is the default on tablets.
+# (rows, columns) in picker order. The first entry becomes the default grid.
 PRESETS = [
+    (5, 10),   # 10 x 5 - default (confirmed smoothest layout on this panel)
     (6, 10),   # 10 x 6 - stock tablet default
-    (5, 10),   # 10 x 5 - requested "max homescreen"
     (6, 8),    # 8 x 6
     (5, 8),    # 8 x 5
     (6, 6),    # 6 x 6
@@ -58,7 +58,7 @@ def build_method():
 
     for value in constants:
         reg = reg_of[value]
-        op = "const/4" if value < 16 else "const/16"
+        op = "const/4" if -8 <= value <= 7 else "const/16"
         lines += [
             f"    {op} v{reg}, 0x{value:x}",
             "",
@@ -81,9 +81,11 @@ def build_method():
 
 
 def main():
-    if len(sys.argv) != 2:
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    force = "--force" in sys.argv[1:]
+    if len(args) != 1:
         raise SystemExit(__doc__)
-    path = os.path.join(sys.argv[1], SMALI)
+    path = os.path.join(args[0], SMALI)
     if not os.path.isfile(path):
         raise SystemExit(f"missing {path}")
 
@@ -98,8 +100,8 @@ def main():
         raise SystemExit("unterminated method in " + path)
     end += len(".end method")
 
-    if MARKER in source[start:end]:
-        print("already patched - nothing to do")
+    if MARKER in source[start:end] and not force:
+        print("already patched - nothing to do (use --force to rebuild list)")
         return
 
     with open(path, "w", encoding="utf-8") as fh:
