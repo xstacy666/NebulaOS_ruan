@@ -1,0 +1,24 @@
+service supersize /system/bin/sh /system_ext/bin/getsuperlayoutsize.sh
+    class core
+    user root
+    group root system log
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+# OnePlus Pad 2 port: one-shot boot defaults (refresh rate, blur, identity,
+# quick unlock, wallpaper preload). Runs as root in the shell domain.
+service oplus_boot_defaults /system/bin/sh /system_ext/bin/oplus_boot_defaults.sh
+    class core
+    user root
+    group root system log
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+on property:sys.boot_completed=1
+    write /dev/cpuctl/top-app/cpu.uclamp.min 15
+    write /dev/cpuctl/top-app/cpu.uclamp.latency_sensitive 1
+    write /dev/cpuctl/foreground/cpu.uclamp.min 5
+    start supersize
+    start oplus_boot_defaults

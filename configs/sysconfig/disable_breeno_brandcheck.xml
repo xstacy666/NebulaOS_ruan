@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+    <disabled-components>
+        <item>com.heytap.speechassist/com.heytap.msp.sdk.brand.BrandEnvActivity</item>
+    </disabled-components>
+</config>

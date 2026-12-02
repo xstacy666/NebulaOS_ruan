@@ -1,122 +1,17 @@
 #!/system/bin/sh
-# Native DT2W + DT2S + Quick Unlock + Dynamic Device Identity Service
-# For POCO Pad 5G (ruan) & Redmi Pad Pro (dizi) / Novatek NT36532
-# Zero KernelSU dependency - Built natively into ColorOS 17 system_ext
+# Native DT2W + DT2S daemon
+# OnePlus Pad 2 (OPD2404) port on ruan / Novatek NT36532
+# Zero KernelSU dependency - Built into ColorOS 17 system_ext
 
 # Wait for system_server and SettingsProvider to be ready
 until [ "$(getprop sys.boot_completed)" = "1" ]; do
     sleep 2
 done
 
-# Dynamic PIN / Password Auto-Unlock Daemon
-# Dynamically synchronizes locksettings.db, PASSWORD_LENGTH, and keyguard_quick_unlock
-setprop persist.sys.ls.ui_type 0
-
-run_dynamic_unlocker() {
-    SQLITE_BIN="/system_ext/bin/sqlite_query"
-    [ -x "$SQLITE_BIN" ] || SQLITE_BIN="/system/system_ext/bin/sqlite_query"
-    [ -x "$SQLITE_BIN" ] || SQLITE_BIN="/data/vendor/dt2w/sqlite_query"
-    [ -x "$SQLITE_BIN" ] || SQLITE_BIN="/data/local/tmp/sqlite_query"
-
-    LAST_TYPE=""
-    LAST_DB_MTIME=""
-
-    while true; do
-        if [ -f /data/system/locksettings.db ] && [ -x "$SQLITE_BIN" ]; then
-            DB_MTIME="$(stat -c %Y /data/system/locksettings.db 2>/dev/null)"
-            if [ "$DB_MTIME" != "$LAST_DB_MTIME" ]; then
-                LAST_DB_MTIME="$DB_MTIME"
-                TYPE="$("$SQLITE_BIN" /data/system/locksettings.db "SELECT value FROM locksettings WHERE name='lockscreen.qu.ui.type' AND user=0 LIMIT 1;" 2>/dev/null)"
-                if [ -n "$TYPE" ] && [ "$TYPE" != "$LAST_TYPE" ]; then
-                    LAST_TYPE="$TYPE"
-                    setprop persist.sys.ls.ui_type 0
-                    if [ "$TYPE" = "4" ] || [ "$TYPE" = "6" ]; then
-                        settings put system PASSWORD_LENGTH "$TYPE" 2>/dev/null || true
-                        settings put secure lockscreen.pin_length "$TYPE" 2>/dev/null || true
-                        settings put secure keyguard_quick_unlock 1 2>/dev/null || true
-                        settings put system keyguard_quick_unlock 1 2>/dev/null || true
-                        settings put secure keyguard_disable_quick_unlock 0 2>/dev/null || true
-                        settings put secure lockscreen.pin_auto_confirm 1 2>/dev/null || true
-                        settings put secure pin_auto_confirm 1 2>/dev/null || true
-                        "$SQLITE_BIN" /data/system/locksettings.db "DELETE FROM locksettings WHERE name='lockscreen.pin_password_length' AND user=0; INSERT INTO locksettings (name, user, value) VALUES ('lockscreen.pin_password_length', 0, '$TYPE');" 2>/dev/null || true
-                    else
-                        settings put system PASSWORD_LENGTH 0 2>/dev/null || true
-                        settings put secure lockscreen.pin_length 0 2>/dev/null || true
-                        settings put secure keyguard_quick_unlock 0 2>/dev/null || true
-                        settings put system keyguard_quick_unlock 0 2>/dev/null || true
-                        settings put secure lockscreen.pin_auto_confirm 0 2>/dev/null || true
-                        settings put secure pin_auto_confirm 0 2>/dev/null || true
-                    fi
-                fi
-            fi
-        fi
-        sleep 2
-    done
-}
-run_dynamic_unlocker &
-
-# Initialize display refresh rate & smooth animations
-settings put system min_refresh_rate 120.0 2>/dev/null || true
-settings put system peak_refresh_rate 120.0 2>/dev/null || true
-settings put global window_animation_scale 1.0 2>/dev/null || true
-settings put global transition_animation_scale 1.0 2>/dev/null || true
-settings put global animator_duration_scale 1.0 2>/dev/null || true
-
-# Initialize Quick Unlock (no Enter/OK needed on lockscreen)
-settings put secure keyguard_quick_unlock 1 2>/dev/null || true
-settings put system keyguard_quick_unlock 1 2>/dev/null || true
-settings put secure keyguard_disable_quick_unlock 0 2>/dev/null || true
-settings put secure lockscreen.pin_auto_confirm 1 2>/dev/null || true
-settings put secure pin_auto_confirm 1 2>/dev/null || true
-
-# Initialize Native Double Tap to Sleep (Lockscreen & Launcher) & Double Tap to Wake
-settings put global gesture_newdoubletap_support 1 2>/dev/null || true
-settings put secure double_tap_to_wake 1 2>/dev/null || true
-settings put secure oplus_customize_gesture_double_touch_off 1 2>/dev/null || true
-settings put secure oplus_customize_gesture_double_touch_on 1 2>/dev/null || true
-settings put secure oplus_customize_gesture_double_touch 1 2>/dev/null || true
-settings put secure oplus_customize_gesture_open_type 1 2>/dev/null || true
-settings put secure launcher_double_click_lock 1 2>/dev/null || true
-settings put secure oplus_customize_gesture_double_touch_off_launcher 1 2>/dev/null || true
-
-settings put system oplus_customize_gesture_double_touch_off 1 2>/dev/null || true
-settings put system oplus_customize_gesture_double_touch 1 2>/dev/null || true
-settings put system oplus_customize_gesture_double_touch_off_launcher 1 2>/dev/null || true
-settings put system launcher_double_click_lock 1 2>/dev/null || true
-settings put system open_type 1 2>/dev/null || true
-settings put system double_touch 1 2>/dev/null || true
-settings put system double_wake_status 1 2>/dev/null || true
-settings put system dt2s_enabled 1 2>/dev/null || true
-
-# Dynamic Device Identification:
-#   SIM variant (ruan): POCO Pad 5G / 24074PCD2I
-#   Wi-Fi variant (dizi): Redmi Pad Pro / 2405CRPFDL
-HWNAME="$(getprop ro.boot.hwname)"
-NORIL="$(getprop ro.radio.noril)"
-BASEBAND="$(getprop gsm.version.baseband)"
-
-if [ "$NORIL" = "yes" ] || [ "$HWNAME" = "dizi" ] || [ -z "$BASEBAND" ] || [ "$BASEBAND" = "null" ]; then
-    DEV_NAME="Redmi Pad Pro"
-    DEV_MODEL="2405CRPFDL"
-    DEV_MARKET="Redmi Pad Pro"
-else
-    DEV_NAME="Poco Pad 5G"
-    DEV_MODEL="24074PCD2I"
-    DEV_MARKET="Poco Pad 5G"
-fi
-
-# Apply systemwide device names
-settings put global device_name "$DEV_NAME" 2>/dev/null || true
-settings put global revise_device_name "$DEV_NAME" 2>/dev/null || true
-settings put system device_name "$DEV_NAME" 2>/dev/null || true
-settings put system oplus_customize_device_name "$DEV_NAME" 2>/dev/null || true
-settings put secure bluetooth_name "$DEV_NAME" 2>/dev/null || true
-settings put secure device_tether_name "$DEV_NAME" 2>/dev/null || true
-
-# Apply persistent and runtime properties
-setprop persist.sys.device_name "$DEV_NAME" 2>/dev/null || true
-setprop bluetooth.device.default_name "$DEV_NAME" 2>/dev/null || true
-setprop ro.config.device_name "$DEV_NAME" 2>/dev/null || true
+# NOTE: display refresh rate, blur, device identity, quick-unlock and
+# wallpaper-preload defaults are applied by /system_ext/bin/oplus_boot_defaults.sh
+# (service oplus_boot_defaults in supersize.rc). This script only runs the
+# DT2W / DT2S daemon.
 
 # Ensure thermal config is active
 echo 0 > /sys/class/thermal/thermal_message/sconfig 2>/dev/null || true
@@ -132,6 +27,7 @@ LASTWAKE="$RUNDIR/last_wake"
 log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"
 }
+
 
 # Preload offline Flux Themes & Wallpapers if not present
 WP_DIR="/data/data/com.oplus.wallpapers"
@@ -158,19 +54,6 @@ find_touch_event() {
         return 0
     done
     return 1
-}
-
-# Safe On-Screen Fast Charging (regulated at ~15W-18W / 3200mA, avoids 500mA throttle)
-regulate_charging() {
-    if [ -d /sys/class/thermal/cooling_device36 ]; then
-        cur_cdev="$(cat /sys/class/thermal/cooling_device36/cur_state 2>/dev/null)"
-        if [ "$cur_cdev" -gt 2 ] 2>/dev/null; then
-            echo 2 > /sys/class/thermal/cooling_device36/cur_state 2>/dev/null || true
-        fi
-    fi
-    if [ -w /sys/class/power_supply/battery/charge_control_limit ]; then
-        echo 3200000 > /sys/class/power_supply/battery/charge_control_limit 2>/dev/null || true
-    fi
 }
 
 screen_on() {
@@ -200,7 +83,6 @@ i=0
 while [ "$i" -lt 60 ]; do
     ev="$(find_touch_event)" && [ -n "$ev" ] && break
     i=$((i + 1))
-    regulate_charging
     sleep 1
 done
 
@@ -208,7 +90,20 @@ set_gesture 1
 echo 1 > "$APPLIED"
 log "boot: armed DT2W=1 on $ev"
 
+# Ensure restored Device Connect components are enabled
+for pkg in com.oplus.linker com.heytap.mydevices com.oplus.cast com.coloros.sharescreen; do
+    pm enable "$pkg" 2>/dev/null || true
+done
+
+# Start the lock-screen double-tap-to-sleep detector
+if [ -x /system/system_ext/bin/dt2s.sh ] || [ -x /system_ext/bin/dt2s.sh ]; then
+    DT2S_BIN="/system_ext/bin/dt2s.sh"
+    [ -x "$DT2S_BIN" ] || DT2S_BIN="/system/system_ext/bin/dt2s.sh"
+    /system/bin/sh "$DT2S_BIN" >/dev/null 2>&1 &
+fi
+
 prev=1
+n=0
 
 while :; do
     sleep 4
@@ -218,7 +113,7 @@ while :; do
 
     setting="$(settings get secure double_tap_to_wake 2>/dev/null)"
     [ "$setting" = 0 ] || setting=1
-    dt2s="$(settings get secure oplus_customize_gesture_double_touch_off 2>/dev/null)"
+    dt2s="$(settings get system dt2s_enabled 2>/dev/null)"
     [ "$dt2s" = 0 ] || dt2s=1
 
     echo "$dt2s" > "$DT2S_EN"
@@ -229,10 +124,12 @@ while :; do
             set_gesture "$setting"
             echo "$setting" > "$APPLIED"
             log "screen on: re-armed DT2W=$setting"
+            n=0
         elif [ "$(cat "$APPLIED" 2>/dev/null)" != "$setting" ]; then
             set_gesture "$setting"
             echo "$setting" > "$APPLIED"
             log "Settings toggle: DT2W=$setting"
+            n=0
         fi
     else
         # Screen is off - ensure DT2W gesture is armed in touch IC

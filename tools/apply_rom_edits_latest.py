@@ -402,6 +402,19 @@ def write_permissions() -> None:
 
 
 def main() -> None:
+    # LEGACY GUARD (do not remove):
+    # This script was the original one-shot porting pass. It is stale and now
+    # destructive: it deletes Breeno (system/my_stock/priv-app/HeyTapSpeechAssist),
+    # writes the old POCO/Xiaomi identity, and overwrites
+    # system_ext/bin/dt2w_service.sh. The trees are maintained directly now, and
+    # identity is baked with patch_identity.py. Running this would silently undo
+    # shipped fixes, so it refuses to run.
+    raise SystemExit(
+        "apply_rom_edits.py is legacy and disabled.\n"
+        "  identity  -> python3 patch_identity.py --apply\n"
+        "  boot cfg  -> edit trees/system_ext/bin/oplus_boot_defaults.sh\n"
+        "Remove this guard only if you have re-reviewed the whole script."
+    )
     for rel in REMOVE_PATHS:
         remove_path(rel)
     for src, dst in APP_COPIES:

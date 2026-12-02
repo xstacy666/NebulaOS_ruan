@@ -389,3 +389,66 @@ Fix: decompiled Settings.apk, patched `smali/com/oplus/partners/dirac/activity/N
 - Google login in OPPO account: NOT FIXABLE locally — option comes from account server;
   all available Account Center APKs are CN variants (donor + Telegram channel).
 - Link account still fails with account SDK error -200 / null tokens (CN server mismatch).
+
+## 28. Dead "Real Sound Technology" (legacy Dirac) row removed (2026-12-02)
+- Root cause: ROM ships only the new audiox engine (`com.oplus.audio.effectcenter`
+  / `com.oplus.audioxeffect.controlservice.START`). No package declares
+  `com.oplus.diraceffect.controlservice.START`, so `AbsActivity.mService` is always
+  null (`getEffectSceneMode, mService=null`) and the toggle can never turn on.
+- Settings dex patch (binary, classes2.dex):
+  `RealSoundPreferenceController.isShow()` final `const/4 v0, 0x1` -> `0x0`
+  (both branches now return false; BasePreferenceController hides `key_dirac`).
+- Also kept the `DiracMainActivity.initViews` nop patch (classes7.dex) so the legacy
+  activity cannot crash if launched by a stale shortcut.
+- Live verified: Sound settings no longer lists "Real Sound Technology".
+- Baked into `trees/system_ext/priv-app/Settings/Settings.apk`
+  (sha256 dea1bbb1d8ed5e15fcf07f46813dda4bc5217d865db5f2cd8928063c8bf6dc75),
+  smali sources mirrored in `settings_dec/`.
+
+## Dirac / "Real Sound Technology" (2026-12-02)
+- Root cause: legacy `com.oplus.partners.dirac.activity.DiracMainActivity` casts `@id/abl` to
+  `AppBarLayout`, but this ColorOS-17/OnePlus-Pad-2 build supplies `COUIAppBarLayout`
+  (sibling, both extend `LinearLayout`) -> `ClassCastException`. Dex-only fix:
+  nop `check-cast` + `iput-object` in `initViews`. (`dirac_fix/patch_dirac.py`, mirrored in
+  `settings_dec/smali_classes7/.../DiracMainActivity.smali`.)
+- Separate issue: this ROM ships no `com.oplus.diraceffect.*` Dirac service binder (only the
+  newer `com.oplus.audioxeffect.*` in `com.oplus.audio.effectcenter`), so `mService=null` and
+  `setEffectEnabled()` is a no-op; `SysFeatureUtils.isDiracSupported()` was hard-coded `true`.
+  Fix: `RealSoundPreferenceController.isShow()` returns `false`, hiding the key_dirac row.
+  (`dirac_fix/patch_dirac_hide.py`, mirrored in `settings_dec/smali_classes2`.)
+- Result APK `dirac_fix/Settings_test2.apk`, injected at
+  `trees/system_ext/priv-app/Settings/Settings.apk`. NOT yet repacked.
+
+## 29. Play Store (`com.android.vending` / `Phonesky`) stuck at "Installing" — ROOT CAUSE + LIVE-VERIFIED (2026-12-02)
+- Symptom: Downloads finish in Play Store, then remain stuck at "Installing" indefinitely (`mSealed=true, mCommitted=false`, `0% loaded (MissingBlocks)`).
+- Root cause: `Phonesky.apk` ships at `/my_product/priv-app/Phonesky/Phonesky.apk`. Even with `Stored 0%` uncompressed `.so` libs inside the APK, on streaming/IncrementalFS installs (`ProductionDataLoaderService`), `libnativebridge.so` calls `dlopen("/my_product/priv-app/Phonesky/Phonesky.apk!/lib/arm64-v8a/libphonesky_data_loader.so")` inside linker namespace `"(default)"`. `/linkerconfig/ld.config.txt` lists `/product/priv-app` and `/data` in `namespace.default.permitted.paths`, NOT `/my_product/priv-app`, failing with `DataLoader error 7116` / `UnsatisfiedLinkError`.
+- Live fix verified: `pm install -r -d /my_product/priv-app/Phonesky/Phonesky.apk` (`Success`) shifted active APK path to `/data/app/.../com.android.vending-.../base.apk`; verified via live Play Store install of `com.htetznaing.fonttools` (`DataLoader FRESH_DATA_LOADER_INSTALL succeeded`).
+- Pending ROM bake: Relocate `trees/system/my_product/priv-app/Phonesky/` -> `trees/product/priv-app/Phonesky/`, place `com.android.vending` `<privapp-permissions>` XML under `trees/product/etc/permissions/`, and update `product_fsconfig`/`system_fsconfig`.
+
+## 30. Theme Store (`com.heytap.themestore`) thumbnails fixed live + Font Apply 404 root cause (2026-12-02)
+- Thumbnails / native libs (live-fixed, pending ROM bake): Extracted compressed `.so` sidecars (`libqcloud-avif.so`, `libmmkv.so`, `libsqlcipher.so`) into `lib/arm64/`. Remaining APKs needing `.so` extraction in ROM tree: `OppoNote2`, `OppoWeather2`, `plugin-pcr_code`.
+- Font Apply 404 login redirect (root-caused): `com.nearme.themespace.download.w` (`GuestOverseaRegistry.kt`) & `TaskIdentityResolver` already support guest mode (`TaskIdentityContext$Device`), but `BottomBarHolder.C3()` checks `s0.isLogin()` first and invokes `o8.l(...)` (OnePlus Web 404) instead of calling `x3(this.l)`.
+- "Themes" tab "No Data": still pending network/API trace.
+
+## 31. Media Live Capsule & Lockscreen Immersive Media Widget — LIVE-VERIFIED (2026-12-02)
+- Verified live via `persist.debug.mc_always_on=true`.
+- Pending ROM bake: persist in `trees/system/my_product/build.prop`.
+
+## 32. Screen Cast (`com.oplus.cast` / `HeyCast`) Chromecast discovery (2026-12-02, in progress)
+- Target Google TV (`SWTV-24AE-4K NF` @ `<lan-ip>`) supports Google Cast, not Miracast.
+- Staged patch (`patches/heycast/h.smali`): `Lj3/h;->b()Z` returns `0x0` (`"Export"` log; verified rebuilt cleanly via `apktool b`), paired with `Li2/a.<init>` (`com.oplus.cast.support_googlecast_sdk=1`) -> `Li2/c` (`GoogleCastSDKManager`).
+- Kernel mount discovery (`5.10.269-caramel-v2` KSU/SUSFS): bind-mounting over `/my_stock/priv-app/HeyCast` assigns `mnt_id >= 2000000000` for `uid >= 10000` apps (`com.oplus.cast`), whose `fdinfo` still opens the original EROFS inode (`mnt_id: 3524`), so non-system-UID APKs require `pm install -r` (if same cert) or EROFS repack to test.
+
+## 33. SystemUI Lockscreen Notifications (2026-12-02, staged)
+- Reference smali in `patches/systemui/`:
+  - `OplusNotificationDebug.getSkipCheckPostedBeforeLock()`: `0x0` -> `0x1`.
+  - `OplusKeyguardNotificationVisibilityProviderExImpl.shouldHideSilentNotification()`: `0x1` -> `0x0`; `shouldShowSilentNotification()`: force `0x1` instead of gating on `FeatureOption.isExpRegion()`.
+
+## 34. Settings "Link Account" row hidden (`PrivacyBindAccountController`) (2026-12-02)
+- Added `patches/settings_dirac_privacy/patch_privacy_link.py`: patches `PrivacyBindAccountController.isAvailable()` `move-result p0` -> `const/4 p0, 0x0` in `classes8.dex`, hiding the broken CN account link row while preserving Privacy Password.
+
+## 35. System Micro-Jitter ("Small Jitter") Live Profiling (2026-12-02, diagnosed)
+- Profiled live on `<lan-ip>:5555`:
+  - Memory / ZRAM thrashing: `vm.swappiness=100`, `zram0` `3,046,219,776` B original (`985,751,552` B comp), `pgmajfault=1,377,641`, `pswpin=1,332,868`, `pswpout=2,621,765`, `allocstall_normal=1,445`, `compact_stall=4,314`.
+  - Missing Perf / Boost HALs: `SurfaceFlinger` (`1478`) logs `[Dolphin] perf-hal not ready (rc=-1), retry in 1s`; `system_server` (`3183`) logs `UAH-UahAdaptHelper: getAidlService uah urcc service = null` (`vendor.oplus.hardware.urcc.IUrcc/default` SELinux denied).
+  - SurfaceFlinger timing & logs: `app duration=11.67 ms`, `SF duration=12.33 ms` at `120.00 Hz` (`Total missed: 19,597`, `HWC missed: 13,189`, `GPU missed: 16,456`), `persist.sys.unirender.composeuni.enable=false` live vs `true` in `/system_ext/etc/build.prop`, and continuous `map unknown (BT709 sRGB Full range)/(Unknown RenderIntent) to default color mode` logging.

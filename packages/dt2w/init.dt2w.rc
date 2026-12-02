@@ -1,21 +1,13 @@
-# Native DT2W + Dynamic Device Identity Service for Redmi Pad Pro / POCO Pad 5G
-service dt2w_service /system/system_ext/bin/dt2w_service.sh
+# Native DT2W + DT2S daemon for the OnePlus Pad 2 (ruan / Novatek NT36532) port
+# Only the daemon lives here. Boot defaults (refresh rate, blur, identity,
+# quick unlock, wallpaper preload) are applied by oplus_boot_defaults.sh,
+# which is started from supersize.rc.
+service dt2w_service /system/bin/sh /system_ext/bin/dt2w_service.sh
     class late_start
     user root
-    group root system input
+    group root system input shell
+    seclabel u:r:shell:s0
     disabled
-
-on property:ro.boot.hwname=ruan
-    setprop persist.sys.device_name "Poco Pad 5G"
-    setprop ro.product.marketname "Poco Pad 5G"
-    setprop ro.vendor.oplus.market.name "Poco Pad 5G"
-    setprop ro.vendor.oplus.market.enname "Poco Pad 5G"
-
-on property:ro.boot.hwname=dizi
-    setprop persist.sys.device_name "Redmi Pad Pro"
-    setprop ro.product.marketname "Redmi Pad Pro"
-    setprop ro.vendor.oplus.market.name "Redmi Pad Pro"
-    setprop ro.vendor.oplus.market.enname "Redmi Pad Pro"
 
 on property:sys.boot_completed=1
     start dt2w_service

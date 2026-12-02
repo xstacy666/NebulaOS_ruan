@@ -17,7 +17,7 @@ with open(LOG_FILE, 'r', encoding='utf-8', errors='ignore') as f, open(OUT_MD, '
     out.write('**Repository**: [xstacy666/NebulaOS_ruan](https://github.com/xstacy666/NebulaOS_ruan)\n\n')
     out.write('**Target Devices**: Redmi Pad Pro 5G (`ruan`) & Redmi Pad Pro Wi-Fi (`dizi`) / Snapdragon® 7s Gen 2 (SM7435-AB)\n\n')
     out.write('**Maintainers**: Øpium | Team Nebula (@Noble_actual117, @GAURA_140110, @NotYoursAditya, @Gignigga)\n\n')
-    out.write('**Archived At**: 2026-11-25\n\n')
+    out.write('**Archived At**: 2026-12-02\n\n')
     out.write('---\n\n')
 
     for line in f:

@@ -1,0 +1,104 @@
+#!/system/bin/sh
+# OnePlus Pad 2 port - one-shot boot defaults.
+# Started once per boot as root (shell domain) from
+# /system_ext/etc/init/supersize.rc -> service oplus_boot_defaults.
+# Split out from dt2w_service.sh so the display/blur/identity defaults do
+# not depend on the DT2W daemon's rc file being parsed.
+
+# Log through logcat: writable from the init shell domain, unlike /data/vendor.
+log() {
+    /system/bin/log -t OplusBoot -p i "$*" 2>/dev/null
+}
+
+# Wait for system_server / SettingsProvider.
+i=0
+while [ "$(getprop sys.boot_completed)" != "1" ] && [ "$i" -lt 180 ]; do
+    sleep 2
+    i=$((i + 1))
+done
+sleep 2
+
+log "boot defaults start"
+
+# ---------------------------------------------------------------- display
+# ScreenRefreshUtils.rateIndexToHz(): 0=auto 1=90 2=60 3=120 4=144 7=165 8=185
+# The framework derives peak_refresh_rate (and the Settings UI state) from this
+# index, so do not write peak/min directly - writing min would pin 120 Hz
+# permanently instead of the stock adaptive up-to-120 behaviour.
+settings put secure oplus_customize_screen_refresh_rate 3 2>/dev/null
+settings put secure sys_force_60Hz 0 2>/dev/null
+
+# Smooth system animations (separate from blur)
+settings put global window_animation_scale 1.0 2>/dev/null
+settings put global transition_animation_scale 1.0 2>/dev/null
+settings put global animator_duration_scale 1.0 2>/dev/null
+
+# --------------------------------------------------------------- blur/glow
+# Animation/material blur OFF, background blur (frosted panels) ON.
+settings put system system_material_blur_enable 0 2>/dev/null
+settings put system animationBlurrySwitch 0 2>/dev/null
+settings put system system_material_stroke_enable 0 2>/dev/null
+# SurfaceFlinger reads these at startup; persist.* so the next boot is right.
+setprop persist.sys.sf.disable_blurs 0 2>/dev/null
+setprop persist.sys.sf.disable_blur 0 2>/dev/null
+
+# ---------------------------------------------------------- quick unlock
+settings put secure keyguard_quick_unlock 1 2>/dev/null
+settings put system keyguard_quick_unlock 1 2>/dev/null
+settings put secure keyguard_disable_quick_unlock 0 2>/dev/null
+settings put secure lockscreen.pin_auto_confirm 1 2>/dev/null
+settings put secure pin_auto_confirm 1 2>/dev/null
+settings put secure wake_gesture_enabled 1 2>/dev/null
+settings put system double_tap_to_wake 1 2>/dev/null
+settings put secure double_tap_to_wake 1 2>/dev/null
+settings put system oplus_customize_gesture_open_wake 1 2>/dev/null
+settings put global synergy_enabled 1 2>/dev/null
+settings put system oplus_customize_synergy_switch 1 2>/dev/null
+setprop persist.sys.ls.ui_type 0 2>/dev/null
+
+# ------------------------------------------------------------- identity
+# Baked in build.prop as well; these are the runtime/settings copies.
+DEV_NAME="OnePlus Pad 2"
+DEV_MODEL="OPD2404"
+settings put global device_name "$DEV_NAME" 2>/dev/null
+settings put global revise_device_name "$DEV_NAME" 2>/dev/null
+settings put system device_name "$DEV_NAME" 2>/dev/null
+settings put system oplus_customize_device_name "$DEV_NAME" 2>/dev/null
+settings put secure bluetooth_name "$DEV_NAME" 2>/dev/null
+settings put secure device_tether_name "$DEV_NAME" 2>/dev/null
+setprop persist.sys.device_name "$DEV_NAME" 2>/dev/null
+setprop bluetooth.device.default_name "$DEV_NAME" 2>/dev/null
+
+# ------------------------------------------- Flux themes / wallpapers
+WP_DIR="/data/data/com.oplus.wallpapers"
+if [ -d "$WP_DIR" ] && [ ! -d "$WP_DIR/files/online/theme-OS17-5000-photo_frame_clock-tablet" ]; then
+    PRELOAD_SRC="/system_ext/etc/wallpaper_preload"
+    [ -d "$PRELOAD_SRC" ] || PRELOAD_SRC="/system/system_ext/etc/wallpaper_preload"
+    if [ -d "$PRELOAD_SRC/online" ]; then
+        mkdir -p "$WP_DIR/files/online" "$WP_DIR/databases" 2>/dev/null
+        cp -rn "$PRELOAD_SRC/online/"* "$WP_DIR/files/online/" 2>/dev/null
+        if [ ! -f "$WP_DIR/databases/InspirationTheme-db" ] && [ -f "$PRELOAD_SRC/InspirationTheme-db" ]; then
+            cp "$PRELOAD_SRC/InspirationTheme-db"* "$WP_DIR/databases/" 2>/dev/null
+        fi
+        WP_UID="$(stat -c '%u' "$WP_DIR" 2>/dev/null)"
+        [ -n "$WP_UID" ] && chown -R "$WP_UID:$WP_UID" "$WP_DIR/files/online" "$WP_DIR/databases" 2>/dev/null
+        chmod -R 775 "$WP_DIR/files/online" 2>/dev/null
+    fi
+fi
+
+# Ensure restored Device Connect components are enabled
+for pkg in com.oplus.linker com.heytap.mydevices com.oplus.cast com.coloros.sharescreen; do
+    pm enable "$pkg" 2>/dev/null
+done
+
+# Ensure core UI packages are speed-profile compiled once for smooth 120Hz UX
+if [ ! -f /data/local/tmp/.oplus_ui_compiled_v1 ]; then
+    (
+        for pkg in com.android.launcher com.android.systemui com.android.settings; do
+            cmd package compile -m speed-profile "$pkg" >/dev/null 2>&1
+        done
+        touch /data/local/tmp/.oplus_ui_compiled_v1 2>/dev/null
+    ) &
+fi
+
+log "boot defaults done: refresh=$(settings get secure oplus_customize_screen_refresh_rate) peak=$(settings get system peak_refresh_rate) model=$DEV_MODEL"
