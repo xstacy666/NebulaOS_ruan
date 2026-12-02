@@ -452,3 +452,96 @@ Fix: decompiled Settings.apk, patched `smali/com/oplus/partners/dirac/activity/N
   - Memory / ZRAM thrashing: `vm.swappiness=100`, `zram0` `3,046,219,776` B original (`985,751,552` B comp), `pgmajfault=1,377,641`, `pswpin=1,332,868`, `pswpout=2,621,765`, `allocstall_normal=1,445`, `compact_stall=4,314`.
   - Missing Perf / Boost HALs: `SurfaceFlinger` (`1478`) logs `[Dolphin] perf-hal not ready (rc=-1), retry in 1s`; `system_server` (`3183`) logs `UAH-UahAdaptHelper: getAidlService uah urcc service = null` (`vendor.oplus.hardware.urcc.IUrcc/default` SELinux denied).
   - SurfaceFlinger timing & logs: `app duration=11.67 ms`, `SF duration=12.33 ms` at `120.00 Hz` (`Total missed: 19,597`, `HWC missed: 13,189`, `GPU missed: 16,456`), `persist.sys.unirender.composeuni.enable=false` live vs `true` in `/system_ext/etc/build.prop`, and continuous `map unknown (BT709 sRGB Full range)/(Unknown RenderIntent) to default color mode` logging.
+
+## 36. System Launcher 17.6.3 installed over system 17.3.9 (2026-12-02, live only)
+- Source APK: `System Launcher_17.6.3.apk` (Oplus signed).
+- Installed with `pm install -r -d`, `versionName=17.6.3`, active path
+  `/data/app/~~xUI0mijr7plB-3-xjC5w3w==/com.android.launcher-TzxnBRMUMx-h10O0Ix0YAg==`.
+- System partition still ships 17.3.9 (`versionName=17.3.9-Powered By Zuyqa`).
+- Pending bake: replace `trees/system_ext/priv-app/OplusLauncher/OplusLauncher.apk`
+  with the patched 17.6.3 build and refresh the EROFS image.
+
+### 17.6.3 decompilation notes
+- R8-obfuscated, source map id
+  `r8-map-id-43e6f9995735a328fe639cae9a4c122d9b3d9d3b974c4874779155761d8abfb5`.
+- Renamed classes vs 17.3.9: `rkb` = old `c6` (grid/layout lists),
+  `we2.i(...)` = old `b6.a(...)`, `ox5` = old `LayoutSettingsHelper`,
+  layout adapter `kab`.
+- `apktool b` cannot rebuild this APK's resource table: the AVD pipeline trips on
+  resource entries literally named `$avd_show_password__0`, `$category_layout_drawable__0`, …
+  Patch **dex + zip** instead (rebuild only the affected `classes*.dex`, then swap it
+  into the original APK and re-sign).
+
+### Grid preset list
+- Tablet path: `rkb.f()` -> if `zy.B1()` (isTablet) returns `rkb.d()`.
+- `rkb.d()` originally returned only 6x4 / 6x5 (plus 10x6 / 8x4 when the tablet-new
+  layout flag is on), which is why the picker showed "6 × 4" while the real grid was 10x6.
+- Patch: rewrite `smali_classes2/rkb.smali` `d()` to return a curated list via
+  `we2.i(cols, rows, cols, list)` — `we2.i(p0,p1,p2,list)` yields
+  `Pair(p2, Pair(p0,p1))`, i.e. **item columns = 3rd arg, rows = 1st/2nd**.
+  Current patched order: 10x6 (default), 10x5, 8x6, 8x5, 6x6, 6x5 (cozy), 5x6, 5x5.
+- Applied through `ox5.b(Launcher, column, row)`; adapter reads `item.c` (columns)
+  and `item.d()` (rows, returns `r` on large-display devices else `q`).
+- Current live prefs: `layout_cellcount_x=10`, `layout_cellcount_y=6`,
+  `launcher_layout_parameter={"layout_cellcount_x":10,"layout_cellcount_y":6}`,
+  `LastStandardModeCellX=10`, `LastStandardModeCellY=6`.
+
+## 37. Categories tab — 3rd icon clipping (2026-12-02, live only, user-confirmed fixed)
+- The OnePlus Pad 2 product overlay sets `integer/category_folder_column` too high for
+  the POCO panel, clipping the third icon in a category folder.
+- Live fix (runtime overlay, no rebuild):
+  ```bash
+  cmd overlay fabricate --target com.android.launcher --name catcol4 \
+      com.android.launcher:integer/category_folder_column 0x10 2
+  cmd overlay enable com.android.shell:catcol4
+  cmd overlay lookup --user 0 com.android.launcher com.android.launcher:integer/category_folder_column
+  # -> 2
+  ```
+- Note: the static product overlay (`com.oplus.android.launcher.overlay.tablet`) cannot be
+  disabled with `cmd overlay disable`, but a fabricated runtime overlay **does** override it.
+- Pending bake: set `category_folder_column=2` in
+  `trees/system/my_product/overlay/LauncherResourceOverlay/LauncherResourceOverlay.apk`.
+
+## 38. Home screen overlap / padding — root cause (2026-12-02, diagnosed)
+- The launcher layout bugs come from `LauncherResourceOverlay.apk`
+  (`com.oplus.android.launcher.overlay.tablet`): it is a **OnePlus Pad 2 product overlay**
+  tuned for a larger dp screen. The POCO panel is 2560x1600 @ 320 dpi = **1280x800 dp**.
+- Measured live (landscape 2560x1600):
+  | Element | Bounds |
+  |:---|:---|
+  | workspace view | y 0–1600 |
+  | page container | y 70–1360, x 204–2356 |
+  | hotseat | y 1378–1548 |
+  | search / Breeno pill (`page_indicator`) | y 1326–1386, x 1197–1363 (166x60 px) |
+- The pill overlaps the hotseat by **8 px**. The pill is the Breeno entry hosted by
+  `OplusPageIndicator` in `res/layout/launcher.xml` (bottom-center gravity `0x51`,
+  height `workspace_page_indicator_height`, bottom margin from
+  `getBottomMargin(DeviceProfile)`).
+- Relevant live resource values:
+  `oplusLayoutHotseatHeightDp=78`, `oplusLayoutWorkspacePaddingHorBigScreenDp=102`,
+  `oplusLayoutIndicatorMarginBottomDp=0`, `oplusLayoutCellLayoutHeightDp=564`,
+  `oplusLayoutWorkspacePaddingTopDp=60`, `workspace_page_indicator_height=30dp`,
+  `launcher_workspace_additional_padding_bottom_tablet=0dp`,
+  `all_apps_list_view_padding_left=102dp`,
+  `launcher_indicator_additional_margin_top_with_gesture_nav=0dp`.
+- Candidate levers: raise `oplusLayoutIndicatorMarginBottomDp` (or
+  `launcher_indicator_additional_margin_top_with_gesture_nav`) by ~12 dp for a clear gap;
+  trim `oplusLayoutWorkspacePaddingHorBigScreenDp` (102) and/or set
+  `launcher_workspace_additional_padding_bottom_tablet` (~24–40 dp) so icons never
+  touch the pill.
+- Pending bake: same overlay APK as §37.
+
+## 39. Runtime overlay (`cmd overlay fabricate`) recipe
+- Value encoding for `fabricate`:
+  - `integer` -> type id `0x10`, then the decimal value.
+  - `dimen` -> type id `0x05`, then `(dp_value << 8) | 1` (low byte `1` = dp unit).
+  - `bool` -> type id `0x12`, `1`/`0`.
+- Always verify with:
+  ```bash
+  cmd overlay lookup --user 0 <target-pkg> <target-pkg>:<type>/<name>
+  ```
+- Fabricated overlays live in `/data` and stay enabled across reboots; list them with
+  `cmd overlay list | grep com.android.shell`, disable with
+  `cmd overlay disable com.android.shell:<name>`.
+- These are **live diagnostics**, not shipping fixes — bake the final values into the
+  real `LauncherResourceOverlay.apk` before repacking.
