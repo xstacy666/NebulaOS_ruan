@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1020"/>
+      <stop offset="45%" stop-color="#141b3a"/>
+      <stop offset="100%" stop-color="#24143f"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="50%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="1600" height="500" fill="url(#bg)"/>
+  <circle cx="1280" cy="250" r="190" fill="none" stroke="url(#accent)" stroke-width="2" opacity="0.25"/>
+  <circle cx="1280" cy="250" r="140" fill="none" stroke="url(#accent)" stroke-width="2" opacity="0.35"/>
+  <circle cx="1280" cy="250" r="92" fill="url(#accent)" opacity="0.12"/>
+  <path d="M1280 145 L1308 222 L1390 222 L1324 270 L1349 347 L1280 300 L1211 347 L1236 270 L1170 222 L1252 222 Z" fill="url(#accent)" filter="url(#glow)" opacity="0.95"/>
+  <text x="110" y="185" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="700" fill="#ffffff">NebulaOS</text>
+  <text x="110" y="245" font-family="Arial, Helvetica, sans-serif" font-size="34" fill="#cbd5e1">ColorOS 17  •  Android 17</text>
+  <rect x="110" y="285" rx="24" ry="24" width="520" height="54" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.14)"/>
+  <text x="138" y="320" font-family="Arial, Helvetica, sans-serif" font-size="24" fill="#e2e8f0">Redmi Pad Pro 5G / POCO Pad  •  ruan / dizi</text>
+  <text x="110" y="390" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#94a3b8">by Øpium | Team Nebula</text>
+  <rect x="0" y="468" width="1600" height="4" fill="url(#accent)" opacity="0.9"/>
+</svg>
