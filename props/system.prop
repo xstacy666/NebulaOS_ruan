@@ -15,6 +15,17 @@ ril.subscription.types=NV,RUIM
 ro.telephony.default_network=33,33
 telephony.lteOnCdmaDevice=1
 
+# Voice/SMS capability — OPD2404 donor is a tablet and doesn't set these;
+# without them SystemUI shows "Emergency calls only" even when CS is IN_SERVICE,
+# and the SMS stack treats the device as incapable.
+ro.telephony.voice_capable=true
+ro.telephony.sms_capable=true
+
+# Force CS SMS fallback — IMS SMS dispatcher claims available but silently
+# drops messages without triggering the CS retry; disable IMS SMS so Android
+# falls back directly to CS (GSM) SMS which the modem confirms is available.
+persist.radio.ims.sms.over.ims=false
+
 # RIL Powersaving
 persist.radio.add_power_save=1
 pm.sleep_mode=1

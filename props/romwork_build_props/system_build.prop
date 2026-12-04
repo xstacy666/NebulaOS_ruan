@@ -432,4 +432,7 @@ persist.vendor.radio.nr_sa_disable=0
 persist.sys.oplus.radio.default_sa=true
 persist.sys.oplus.radio.5g_auto=1
 ro.telephony.default_network=33,33
+ro.telephony.voice_capable=true
+ro.telephony.sms_capable=true
+persist.radio.ims.sms.over.ims=false
 
