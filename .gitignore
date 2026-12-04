@@ -3,3 +3,8 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Private conversation/session archives (kept outside the public repo)
+docs/conversations/
+docs/FULL_CONVERSATION_HISTORY.md
+docs/session_backup/

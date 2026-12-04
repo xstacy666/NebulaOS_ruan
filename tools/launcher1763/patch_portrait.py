@@ -1,4 +1,4 @@
-#!/path/to/home python3
+#!/usr/bin/env python3
 """Portrait-only grid lock for System Launcher 17.6.3.
 
 Target: smali/com/android/launcher3/InvariantDeviceProfile.smali (classes.dex)

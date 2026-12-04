@@ -1,4 +1,4 @@
-#!/path/to/home python3
+#!/usr/bin/env python3
 """Swap one classesN.dex inside an APK without disturbing alignment.
 
     python3 tools/launcher1763/swap_dex.py <src.apk> <new.dex> <entry-name> <out.apk>

@@ -1,4 +1,4 @@
-#!/path/to/home bash
+#!/usr/bin/env bash
 # Rebuild one classesN.dex from a decoded smali directory.
 #
 #   tools/launcher1763/rebuild_dex.sh <smali-dir> <out.dex> [api]

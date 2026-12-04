@@ -131,7 +131,6 @@ All fixes, configurations, donor APKs, SELinux policies, and hardware guides eng
   - [Bugs & Solutions Encyclopedia](docs/BUGS_AND_SOLUTIONS.md): 14 critical porting pitfalls and verified resolutions
   - [AI Agent Instructions](docs/AI_INSTRUCTIONS.md): Turn-key briefing and context for any LLM assistant
   - [Claude Handoff / Environment Map](docs/CLAUDE_HANDOFF.md): AntiGem paths, tooling and device access for a cold start
-  - [Conversation Archive](docs/conversations/INDEX.md): Full OpenCode session history for this port
 
 ---
 
@@ -142,8 +141,6 @@ desktop. Before touching anything, read **[`docs/CLAUDE_HANDOFF.md`](docs/CLAUDE
 it maps the toolchain and workflow needed to pick the work up cold. Paths and
 device endpoints are intentionally omitted from this repo.
 
-- **Conversation archive**: [`docs/conversations/`](docs/conversations/) — every
-  OpenCode session, regenerated with `python3 scripts/export_opencode_history.py`.
 - **Live fix log**: [`docs/LIVE-FIXES.md`](docs/LIVE-FIXES.md) — what is verified
   live vs. still pending bake into the images.
 - **Never use `/tmp`**; use a workspace-local temp directory (never `/tmp`).
@@ -159,25 +156,6 @@ device endpoints are intentionally omitted from this repo.
 - **SHA-256**: `a0fa97c2c3e7a747701b29d941b925d2870205ebbcffc7fe4246dae58a8271bc`
 - **MD5**: `5a424f8d00eb1f0a125a8db354ca414d`
 - **SHA-256**: `56c6311b94215e17a984a91b100873cbd286eb68bfb8ec464e10f4ab7d7bd642`
-
-### 🔄 AntiGem / Antigravity AI Cross-Device Session Sync
-To sync this entire development session, memory, and chat history onto your phone:
-
-1. Clone this repository on your phone:
-   ```bash
-   git clone https://github.com/xstacy666/NebulaOS_ruan.git
-   cd NebulaOS_ruan
-   ```
-2. Run the 1-click restore script:
-   ```bash
-   bash scripts/restore_session.sh
-   ```
-3. Open **AntiGem** on your phone — the conversation **"Gain ADB And Root Access"** will appear right in your chat list with every single turn, thought, and artifact intact!
-
-- **Full Human-Readable Transcript**: [`docs/FULL_CONVERSATION_HISTORY.md`](docs/FULL_CONVERSATION_HISTORY.md)
-- **Session Binary Backup**: [`docs/session_backup/`](docs/session_backup/)
-
----
 
 ## 📄 License & Attribution
 

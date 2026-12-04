@@ -109,19 +109,16 @@ Disk is tight: ~21 GB free of 225 GB, and `romwork/` is the biggest consumer.
 
 ## 7. Conversation history
 
-`docs/conversations/` contains Markdown exports of every OpenCode session for this
-project. Regenerate after a session:
+Session transcripts, the full conversation archive, and session backups are kept
+**privately, outside this public repository**. They are intentionally not
+committed here. If you need them, restore from the private archive on the
+maintainer machine, not from GitHub.
+
+The exporter still exists for local/private use:
 
 ```bash
 python3 scripts/export_opencode_history.py
 ```
-
-Source database: `/path/to/home/.local/share/opencode/opencode.db`.
-The exporter copies the DB first so the live WAL is untouched. Tool output is
-summarized, not embedded.
-
-The older `docs/FULL_CONVERSATION_HISTORY.md` is an archive from the Antigravity
-CLI transcript (different source, different format).
 
 ## 8. Current state (2026-12-02)
 

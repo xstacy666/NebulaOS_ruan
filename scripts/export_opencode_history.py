@@ -1,4 +1,4 @@
-#!/path/to/home python3
+#!/usr/bin/env python3
 """Export OpenCode session history to Markdown archives inside the repo.
 
 Usage:

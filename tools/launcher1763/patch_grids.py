@@ -1,4 +1,4 @@
-#!/path/to/home python3
+#!/usr/bin/env python3
 """Patch the System Launcher 17.6.3 tablet grid list.
 
 Target: smali_classes2/rkb.smali -> public static d()Ljava/util/ArrayList;

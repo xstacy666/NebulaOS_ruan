@@ -4,15 +4,11 @@ set -e
 CONV_ID="7598b521-2782-40ea-a37d-fb289e9b5705"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-BACKUP_DIR="$REPO_ROOT/docs/session_backup"
+BACKUP_DIR="${NEBULA_ARCHIVE:-$HOME/NebulaOS_private_archive}/session_backup"
 
 # Dynamically locate antigravity CLI directory
 if [ -d "$HOME/.gemini/antigravity-cli" ]; then
     CLI_DIR="$HOME/.gemini/antigravity-cli"
-elif [ -d "/path/to/home/.gemini/antigravity-cli" ]; then
-    CLI_DIR="/path/to/home/.gemini/antigravity-cli"
-elif [ -d "/path/to/home" ]; then
-    CLI_DIR="/path/to/home"
 else
     CLI_DIR="$HOME/.gemini/antigravity-cli"
     mkdir -p "$CLI_DIR"
