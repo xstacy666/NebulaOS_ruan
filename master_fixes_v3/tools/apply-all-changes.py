@@ -4,7 +4,7 @@ import os
 import shutil
 import tempfile
 
-ROOT = "/path/to/workspace"
+ROOT = "/path/to/projects/opd4-pocopad-port"
 TMP = tempfile.gettempdir()
 SYS = os.path.join(ROOT, "work/sys2")
 SEXT = os.path.join(ROOT, "work/se2")

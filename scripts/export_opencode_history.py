@@ -21,7 +21,7 @@ import sys
 import tempfile
 from datetime import datetime, timezone
 
-HOME = "/path/to/workspace"
+HOME = "/path/to/home"
 DB_DIR = os.path.join(HOME, ".local/share/opencode")
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(REPO, "docs", "conversations")

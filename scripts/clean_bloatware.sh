@@ -7,7 +7,7 @@
 
 set -euo pipefail
 
-TREES="/path/to/workspace"
+TREES="/path/to/projects/opd4-pocopad-port/work/trees"
 
 if [ ! -d "$TREES" ]; then
     echo "[-] Error: Trees directory not found at $TREES"

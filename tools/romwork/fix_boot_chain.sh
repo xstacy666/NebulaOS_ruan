@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-V106=/path/to/workspace
+V106=/path/to/projects/v106_rom_full/images
 OUT=/storage/emulated/0/port/output/rom_package
 
 mkdir -p "$OUT"

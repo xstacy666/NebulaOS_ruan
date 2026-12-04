@@ -15,7 +15,7 @@ PUB_KEY=$(cat "$SSH_DIR/id_ed25519.pub")
 echo "Host public key: $PUB_KEY"
 
 echo "=== 2. Creating persistent auto-reconnect daemon script for Tablet ==="
-cat << 'DAEMON_EOF' > /path/to/workspace
+cat << 'DAEMON_EOF' > /path/to/projects/tab_ssh_agent.sh
 #!/system/bin/sh
 # Persistent reverse tunnel / ADB daemon on Tablet
 HOST_IP="<lan-ip>" # gateway/host fallback

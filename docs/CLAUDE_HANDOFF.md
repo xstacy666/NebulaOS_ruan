@@ -4,7 +4,7 @@ This document tells a new assistant (Claude Code, Cursor, Codex, etc.) exactly w
 everything lives on this machine so the port can be picked up without rediscovery.
 
 The workspace is an **AntiGem** install of Termux-like Linux on the Android device.
-Nothing under `/path/to/workspace` is a normal desktop path, and `/tmp`
+Nothing under `/path/to/antigem/files/` is a normal desktop path, and `/tmp`
 must not be used (see [Temp files](#temp-files)).
 
 ---
@@ -13,9 +13,9 @@ must not be used (see [Temp files](#temp-files)).
 
 | Item | Path |
 |:---|:---|
-| Repo (git) | `/path/to/workspace` |
-| Projects root | `/path/to/workspace` |
-| User home (`$HOME`) | `/path/to/workspace` |
+| Repo (git) | `/path/to/projects/NebulaOS_ruan` |
+| Projects root | `/path/to/projects` |
+| User home (`$HOME`) | `/path/to/home` |
 | Phone storage (`/sdcard`) | `/data/media/0` (also `/storage/emulated/0`) |
 
 The repo holds device trees, overlays, sepolicy, props, packaging scripts and all
@@ -25,7 +25,7 @@ images; those live outside git (see section 3).
 ## 2. Environment layout
 
 ```
-/path/to/workspace            <- the "Linux root" (usr/, home/, var/)
+/path/to/antigem/files/            <- the "Linux root" (usr/, home/, var/)
 ├── home/
 │   ├── projects/                         <- workspace root
 │   │   ├── NebulaOS_ruan/                <- this repo
@@ -60,10 +60,10 @@ Notes:
 
 | Item | Path |
 |:---|:---|
-| Extracted ROM trees | `/path/to/workspace` |
-| Build images (`img/`) | `/path/to/workspace` |
+| Extracted ROM trees | `/path/to/workspace/romwork/trees/` |
+| Build images (`img/`) | `/path/to/workspace/romwork/build/img/` |
 | Image/super scripts | `romwork/build_images.sh`, `romwork/build_super.sh`, `romwork/package.sh` |
-| Decoded launcher 17.6.3 | `/path/to/workspace` |
+| Decoded launcher 17.6.3 | `/path/to/workspace/launcher_dec_1763/` |
 | Overlay to patch | `romwork/trees/system/my_product/overlay/LauncherResourceOverlay/LauncherResourceOverlay.apk` |
 | System launcher to replace | `romwork/trees/system_ext/priv-app/OplusLauncher/OplusLauncher.apk` |
 | Live-fix log | `docs/LIVE-FIXES.md` (mirrored at `romwork/LIVE-FIXES.md`) |
@@ -75,7 +75,7 @@ from the ColorOS fastboot package and `tools/` scripts.
 
 ```bash
 export HOME=/data/local/tmp          # required, otherwise adb picks the wrong home
-ADB=/path/to/workspace
+ADB=/path/to/antigem/files/usr/bin/adb
 $ADB -s <lan-ip>:5555 shell "su -c '<command>'"
 ```
 
@@ -89,10 +89,10 @@ $ADB -s <lan-ip>:5555 shell "su -c '<command>'"
 
 | Tool | Invocation |
 |:---|:---|
-| adb | `/path/to/workspace` |
-| apktool | `apktool` (jar: `/path/to/workspace`) |
+| adb | `/path/to/antigem/files/usr/bin/adb` |
+| apktool | `apktool` (jar: `/path/to/antigem/files/usr/share/java/apktool.jar`) |
 | apksigner | `java -jar <sdk>/build-tools/36.0.0/lib/apksigner.jar verify --print-certs app.apk` |
-| keytool / jarsigner | `keytool`, `jarsigner` (in `/path/to/workspace`) |
+| keytool / jarsigner | `keytool`, `jarsigner` (in `/path/to/antigem/files/usr/bin`) |
 | java | OpenJDK 21 |
 | python3 | system python (no PIL, no sqlite3 CLI binaries needed) |
 | proot | `proot-distro login ubuntu` for x86-64 SDK binaries |
@@ -104,7 +104,7 @@ driver against `DexBuilder` if you need to rebuild one dex at a time.
 ## 6. Temp files
 
 Use `/path/to/workspace` (already approved and exists),
-never `/tmp`. `$TMPDIR` points at `/path/to/workspace`.
+never `/tmp`. `$TMPDIR` points at `/path/to/antigem/files/usr/tmp`.
 Disk is tight: ~21 GB free of 225 GB, and `romwork/` is the biggest consumer.
 
 ## 7. Conversation history
@@ -116,7 +116,7 @@ project. Regenerate after a session:
 python3 scripts/export_opencode_history.py
 ```
 
-Source database: `/path/to/workspace`.
+Source database: `/path/to/home/.local/share/opencode/opencode.db`.
 The exporter copies the DB first so the live WAL is untouched. Tool output is
 summarized, not embedded.
 

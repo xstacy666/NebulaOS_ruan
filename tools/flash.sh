@@ -5,10 +5,10 @@
 # Auto-detect fastboot binary
 if command -v fastboot >/dev/null 2>&1; then
     FB="fastboot"
-elif [ -x "/path/to/workspace" ]; then
-    export HOME="/path/to/workspace"
-    export PATH="/path/to/workspace"
-    FB="/path/to/workspace"
+elif [ -x "/path/to/antigem/files/usr/bin/fastboot" ]; then
+    export HOME="/path/to/home"
+    export PATH="/path/to/antigem/files/usr/bin:$PATH"
+    FB="/path/to/antigem/files/usr/bin/fastboot"
 else
     FB="fastboot"
 fi

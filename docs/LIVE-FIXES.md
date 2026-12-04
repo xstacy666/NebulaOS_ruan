@@ -53,7 +53,7 @@ Without it the workspace used phone-derived cell sizes and overlapped.
 
 **Live fix applied:**
 1. installed the pristine APK from
-   `/path/to/workspace`
+   `/path/to/projects/opd4-pocopad-port/work/trees/system/my_product/overlay/LauncherResourceOverlay/LauncherResourceOverlay.apk`
    into /data (30,599,103 B) -> registers as `com.oplus.android.launcher.overlay.tablet`
 2. `su -c "cmd overlay enable --user 0 com.oplus.android.launcher.overlay.tablet"`
 3. force-stop + restart launcher

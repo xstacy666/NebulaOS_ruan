@@ -7,7 +7,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-APKTOOL_JAR="${APKTOOL_JAR:-/path/to/workspace"
+APKTOOL_JAR="${APKTOOL_JAR:-/path/to/antigem/files/usr/share/java/apktool.jar}"
 
 if [ "$#" -lt 2 ]; then
   echo "usage: $0 <smali-dir> <out.dex> [api]" >&2
@@ -19,7 +19,7 @@ if [ ! -f "$APKTOOL_JAR" ]; then
   exit 1
 fi
 
-BUILD_DIR="${TMPDIR:-/path/to/workspace"
+BUILD_DIR="${TMPDIR:-/path/to/antigem/files/usr/tmp}/rebuild_dex"
 mkdir -p "$BUILD_DIR"
 javac -cp "$APKTOOL_JAR" -d "$BUILD_DIR" "$HERE/RebuildDex.java"
 exec java -Xmx3g -cp "$BUILD_DIR:$APKTOOL_JAR" RebuildDex "$@"

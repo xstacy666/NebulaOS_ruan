@@ -3,7 +3,7 @@
 import os
 import shutil
 
-ROOT = "/path/to/workspace"
+ROOT = "/path/to/projects/opd4-pocopad-port"
 TREE = os.path.join(ROOT, "work/system_tree")
 SEXT = os.path.join(ROOT, "work/systemext_tree")
 DONOR_ROOT = "/storage/emulated/0/port/archive/x9ultra-17/trees/"

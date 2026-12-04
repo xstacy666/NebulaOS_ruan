@@ -4,8 +4,8 @@
 # makes adb abort with "Cannot mkdir '//.android'".
 set -eu
 
-BIN=/path/to/workspace
-HOME_DIR=/path/to/workspace
+BIN=/path/to/antigem/files/usr/bin
+HOME_DIR=/path/to/home
 
 case "${1:-}" in
     adb|fastboot) TOOL=$1; shift ;;

@@ -4,17 +4,17 @@ import sys
 import subprocess
 import time
 
-TREES = '/path/to/workspace'
-PARTS = '/path/to/workspace'
-OUT_DIR = '/path/to/workspace'
+TREES = '/path/to/projects/opd4-pocopad-port/work/trees_clean'
+PARTS = '/path/to/projects/opd4-pocopad-port/work/stockparts'
+OUT_DIR = '/path/to/projects/opd4-pocopad-port/work/clean_output'
 FINAL_ROM_DIR = '/storage/emulated/0/Download/ColorOS17_Android17_RedmiPadPro_ruan_dizi_Fastboot_v106/images'
 FINAL_SUPER = os.path.join(FINAL_ROM_DIR, 'super.img')
 
 os.makedirs(OUT_DIR, exist_ok=True)
 os.makedirs(FINAL_ROM_DIR, exist_ok=True)
 
-MKFS = '/path/to/workspace'
-LPMAKE = '/path/to/workspace'
+MKFS = '/path/to/antigem/files/usr/bin/mkfs.erofs'
+LPMAKE = '/path/to/antigem/files/usr/bin/lpmake'
 
 DEVICE_SIZE = 9126805504
 GROUP_SIZE = 9122611200

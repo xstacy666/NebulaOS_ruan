@@ -9,8 +9,8 @@ BACKUP_DIR="$REPO_ROOT/docs/session_backup"
 # Dynamically locate antigravity CLI directory
 if [ -d "$HOME/.gemini/antigravity-cli" ]; then
     CLI_DIR="$HOME/.gemini/antigravity-cli"
-elif [ -d "/path/to/workspace" ]; then
-    CLI_DIR="/path/to/workspace"
+elif [ -d "/path/to/home/.gemini/antigravity-cli" ]; then
+    CLI_DIR="/path/to/home/.gemini/antigravity-cli"
 elif [ -d "/path/to/home" ]; then
     CLI_DIR="/path/to/home"
 else

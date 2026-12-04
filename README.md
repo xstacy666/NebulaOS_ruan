@@ -137,23 +137,16 @@ All fixes, configurations, donor APKs, SELinux policies, and hardware guides eng
 
 ## 🧭 Workspace & AI Handoff (Claude / Codex / Cursor)
 
-This ROM is developed on an **AntiGem** Android workspace, so nothing lives at
-desktop paths. Before touching anything, read **[`docs/CLAUDE_HANDOFF.md`](docs/CLAUDE_HANDOFF.md)** —
-it maps every path, tool and device endpoint needed to pick the work up cold.
-
-| Item | Path |
-|:---|:---|
-| Repo | `/path/to/workspace` |
-| Home / workspace | `/path/to/workspace` |
-| ROM working tree (~21 GB, not in git) | `/path/to/workspace` |
-| Temp / scratch | `/path/to/workspace` |
-| adb | `/path/to/workspace` (`-s <lan-ip>:5555`) |
+This ROM is developed in a portable Android/Linux workspace rather than on a
+desktop. Before touching anything, read **[`docs/CLAUDE_HANDOFF.md`](docs/CLAUDE_HANDOFF.md)** —
+it maps the toolchain and workflow needed to pick the work up cold. Paths and
+device endpoints are intentionally omitted from this repo.
 
 - **Conversation archive**: [`docs/conversations/`](docs/conversations/) — every
   OpenCode session, regenerated with `python3 scripts/export_opencode_history.py`.
 - **Live fix log**: [`docs/LIVE-FIXES.md`](docs/LIVE-FIXES.md) — what is verified
   live vs. still pending bake into the images.
-- **Never use `/tmp`**; use `/path/to/workspace`.
+- **Never use `/tmp`**; use a workspace-local temp directory (never `/tmp`).
 
 ---
 
@@ -161,7 +154,7 @@ it maps every path, tool and device endpoint needed to pick the work up cold.
 
 ### 📦 Fastboot ROM Package (Google Drive)
 - **Latest Build (4.07 GB / v106)**: `ColorOS17_Android17_RedmiPadPro_ruan_dizi_Fastboot_v106.7z`
-- **Location**: Google Drive **`Rom port`** folder (Account: `<redacted-email>`).
+- **Location**: Google Drive **`Rom port`** folder.
 - **MD5**: `004ffd094e2eafffa0e7264c0f20fa29`
 - **SHA-256**: `a0fa97c2c3e7a747701b29d941b925d2870205ebbcffc7fe4246dae58a8271bc`
 - **MD5**: `5a424f8d00eb1f0a125a8db354ca414d`

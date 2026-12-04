@@ -72,6 +72,6 @@ As requested, the experimental Blur Killswitch modification has been **completel
 
 ## 4. Verification Screenshots
 
-- Live Sound Settings: [settings_tested_ok.png](file:///path/to/workspace
-- Live Display Settings (No Crash, 120Hz): [display_settings_live_view.png](file:///path/to/workspace
-- Live Device Connect Dual-Pane: [device_connect_verified_final2.png](file:///path/to/workspace
+- Live Sound Settings: [settings_tested_ok.png](file:///path/to/home/.gemini/antigravity-cli/brain/7598b521-2782-40ea-a37d-fb289e9b5705/settings_tested_ok.png)
+- Live Display Settings (No Crash, 120Hz): [display_settings_live_view.png](file:///path/to/home/.gemini/antigravity-cli/brain/7598b521-2782-40ea-a37d-fb289e9b5705/display_settings_live_view.png)
+- Live Device Connect Dual-Pane: [device_connect_verified_final2.png](file:///path/to/home/.gemini/antigravity-cli/brain/7598b521-2782-40ea-a37d-fb289e9b5705/device_connect_verified_final2.png)

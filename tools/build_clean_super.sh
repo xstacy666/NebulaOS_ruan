@@ -1,12 +1,12 @@
 #!/bin/bash
 set -euo pipefail
 
-PROJECT="/path/to/workspace"
+PROJECT="/path/to/projects/opd4-pocopad-port"
 SYS="$PROJECT/work/sys2"
 SEXT="$PROJECT/work/se2"
 PARTS="$PROJECT/work/stockparts"
 OUT_DIR="/storage/emulated/0/Download/ColorOS17_Android17_RedmiPadPro_ruan_dizi_Fastboot_v106/images"
-LPMAKE="/path/to/workspace"
+LPMAKE="/path/to/antigem/files/usr/bin/lpmake"
 MKFS_EROFS="/system/bin/mkfs.erofs"
 
 DEVICE_SIZE=9126805504

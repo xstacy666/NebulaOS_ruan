@@ -1,4 +1,4 @@
-#!/path/to/workspace
+#!/path/to/antigem/files/usr/bin/python3
 """Find the tablet on the USB tether link and connect adb to its TCP port."""
 import re
 import subprocess

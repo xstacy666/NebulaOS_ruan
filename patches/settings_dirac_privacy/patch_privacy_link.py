@@ -26,7 +26,7 @@ Usage: patch_privacy_link.py <in.dex> <out.dex> [--apply]
 import struct
 import sys
 
-sys.path.insert(0, "/path/to/workspace")
+sys.path.insert(0, "/path/to/workspace/dirac_fix")
 from patch_dirac import Dex, SIZE  # noqa: E402
 
 CLASS = "Lcom/oplus/settings/privacy/PrivacyBindAccountController;"

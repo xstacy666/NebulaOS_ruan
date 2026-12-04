@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 R = Path(__file__).resolve().parent
 T = R / "trees"
 DONOR = Path("/storage/emulated/0/port/donor/trees")
-PREV = Path("/path/to/workspace")
+PREV = Path("/path/to/projects/opd4-pocopad-port/work/trees")
 MOD = R / "modchk2/master"
 
 REMOVE_PATHS = [

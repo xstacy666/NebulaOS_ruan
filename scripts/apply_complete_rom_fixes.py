@@ -7,15 +7,15 @@ import hashlib
 import zlib
 import subprocess
 
-TREES = '/path/to/workspace'
+TREES = '/path/to/projects/opd4-pocopad-port/work/trees_clean'
 SYS = os.path.join(TREES, 'system')
 SEXT = os.path.join(TREES, 'system_ext')
 PROD = os.path.join(TREES, 'product')
 VEND = os.path.join(TREES, 'vendor')
 VDLKM = os.path.join(TREES, 'vendor_dlkm')
 
-REPO = '/path/to/workspace'
-PKG = '/path/to/workspace'
+REPO = '/path/to/projects/NebulaOS_ruan'
+PKG = '/path/to/projects/Nebula_All_Fixes_Package'
 DONOR_PRIVAPP = '/storage/emulated/0/port/donor/trees/my_stock/priv-app'
 ARCHIVE_PRIVAPP = '/storage/emulated/0/port/archive/x9ultra-17/trees/my_stock/priv-app'
 ROM_DIR = '/storage/emulated/0/Download/ColorOS17_Android17_RedmiPadPro_ruan_dizi_Fastboot_v106'
@@ -164,7 +164,7 @@ else:
 # 2c. Cryptoeng HAL Service & RC
 crypto_bin = os.path.join(REPO, 'master_fixes_v3/modules_and_services/04_cryptoeng_hal_service/cryptoeng_source/target/release/cryptoeng-hal-service')
 if not os.path.exists(crypto_bin):
-    crypto_bin = '/path/to/workspace'
+    crypto_bin = '/path/to/projects/opd4-pocopad-port/work/oplus_cryptoeng-aidl-rs/target/release/cryptoeng-hal-service'
 
 dest_crypto_bin = os.path.join(SEXT, 'bin/cryptoeng-hal-service')
 if os.path.exists(crypto_bin):

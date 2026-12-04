@@ -37,7 +37,7 @@ OnePlus_Pad_Port_Master_Fixes_v3/
 
 ### To Rebuild the Super Image:
 ```bash
-su -c '/path/to/workspace tools/build_clean_super.sh'
+su -c '/path/to/antigem/files/usr/bin/bash tools/build_clean_super.sh'
 ```
 
 ### To Flash in `fastbootd` (OrangeFox -> Reboot -> Fastboot):

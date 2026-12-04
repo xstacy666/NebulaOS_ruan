@@ -3,8 +3,8 @@ import json
 import os
 import re
 
-LOG_FILE = '/path/to/workspace'
-OUT_MD = '/path/to/workspace'
+LOG_FILE = '/path/to/home/.gemini/antigravity-cli/brain/7598b521-2782-40ea-a37d-fb289e9b5705/.system_generated/logs/transcript.jsonl'
+OUT_MD = '/path/to/projects/NebulaOS_ruan/docs/FULL_CONVERSATION_HISTORY.md'
 os.makedirs(os.path.dirname(OUT_MD), exist_ok=True)
 
 print(f"Parsing transcript from {LOG_FILE}...")

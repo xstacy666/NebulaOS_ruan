@@ -10,7 +10,7 @@ Each following move-result is replaced with nop so the verifier stays happy.
 """
 import io, os, struct, sys, zipfile, zlib, hashlib, shutil
 
-R = '/path/to/workspace'
+R = '/path/to/workspace/romwork'
 JAR = R + '/trees/system/system/framework/services.jar'
 KEEP = R + '/keep'
 

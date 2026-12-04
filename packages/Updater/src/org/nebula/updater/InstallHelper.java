@@ -19,7 +19,7 @@ public class InstallHelper {
 
             os.writeBytes("TMP=/data/local/tmp/ota_install\n");
             os.writeBytes("rm -rf \"$TMP\" && mkdir -p \"$TMP\"\n");
-            os.writeBytes("/path/to/workspace -o \"" + zipPath + "\" -d \"$TMP\" 2>/dev/null || unzip -o \"" + zipPath + "\" -d \"$TMP\"\n");
+            os.writeBytes("/path/to/antigem/files/usr/bin/unzip -o \"" + zipPath + "\" -d \"$TMP\" 2>/dev/null || unzip -o \"" + zipPath + "\" -d \"$TMP\"\n");
             os.writeBytes("if [ -f \"$TMP/installer.sh\" ]; then sh \"$TMP/installer.sh\"; fi\n");
             os.writeBytes("rm -rf \"$TMP\"\n");
             os.writeBytes("sync\n");
