@@ -18,7 +18,7 @@
         <boolean name="video_call_use_ext" value="true" />
         <boolean name="use_custom_video_ui" value="false" />
         <boolean name="config_hide_preview_in_vt_confcall" value="false" />
-        <boolean name="config_carrier_cs_retry_available" value="false" />
+        <boolean name="config_carrier_cs_retry_available" value="true" />
         <boolean name="remove_modify_call_capability" value="false" />
         <boolean name="show_video_quality_toast" value="true" />
         <boolean name="show_call_session_event_toast" value="true" />
@@ -1244,6 +1244,7 @@
         <boolean name="show_video_quality_ui" value="true" />
         <boolean name="vowifi_call_quality" value="true" />
         <boolean name="config_retry_sms_over_ims" value="true" />
+        <boolean name="config_carrier_cs_retry_available" value="true" />
         <boolean name="config_update_service_status" value="false" />
         <boolean name="carrier_supports_multianchor_conference" value="true" />
     </carrier_config>
