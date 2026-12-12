@@ -17,9 +17,9 @@ for %%p in (boot vendor_boot init_boot dtbo) do (
 
 for %%v in (vbmeta vbmeta_system vbmeta_vendor) do (
     if exist images\%%v.img (
-        echo Flashing %%v with disabled verity...
-        fastboot --disable-verity --disable-verification flash %%v_a images\%%v.img
-        fastboot --disable-verity --disable-verification flash %%v_b images\%%v.img
+        echo Flashing %%v (verification already disabled in image)...
+        fastboot flash %%v_a images\%%v.img
+        fastboot flash %%v_b images\%%v.img
     )
 )
 

@@ -8,3 +8,10 @@ __pycache__/
 docs/conversations/
 docs/FULL_CONVERSATION_HISTORY.md
 docs/session_backup/
+
+# Signing keystore - NEVER commit
+keys/*.jks
+keys/*.keystore
+
+# Donor OEM blobs (copyright / large binaries - kept locally, not committed)
+prebuilt/

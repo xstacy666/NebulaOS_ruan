@@ -1,13 +1,10 @@
-# Native DT2W + DT2S daemon for the OnePlus Pad 2 (ruan / Novatek NT36532) port
-# Only the daemon lives here. Boot defaults (refresh rate, blur, identity,
-# quick unlock, wallpaper preload) are applied by oplus_boot_defaults.sh,
-# which is started from supersize.rc.
+# Disabled legacy polling shell service (prevents 5s respawn loop and shell sysfs AVC denials).
+# Hardware DT2W is handled by /vendor/bin/dt2w_daemon (1s re-arm), lockscreen DT2S by OplusDoubleClickSleep,
+# and quick unlock + gesture defaults by oplus-services.jar + ruan_smooth_postboot.sh.
 service dt2w_service /system/bin/sh /system_ext/bin/dt2w_service.sh
     class late_start
     user root
-    group root system input shell
+    group root system shell
     seclabel u:r:shell:s0
     disabled
-
-on property:sys.boot_completed=1
-    start dt2w_service
+    oneshot

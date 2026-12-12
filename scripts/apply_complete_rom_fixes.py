@@ -13,6 +13,11 @@ SEXT = os.path.join(TREES, 'system_ext')
 PROD = os.path.join(TREES, 'product')
 VEND = os.path.join(TREES, 'vendor')
 VDLKM = os.path.join(TREES, 'vendor_dlkm')
+ODM = os.path.join(TREES, 'odm')
+
+PATCH_MOD = os.path.join(REPO, 'patches/ims_sms_sysui_linker')
+if PATCH_MOD not in sys.path:
+    sys.path.insert(0, PATCH_MOD)
 
 REPO = '/path/to/projects/NebulaOS_ruan'
 PKG = '/path/to/projects/Nebula_All_Fixes_Package'
@@ -72,11 +77,8 @@ debloat_targets = [
     os.path.join(SEXT, 'etc/wallpaper_preload/online/theme-OS17-5000-with_the_light-tablet'),
     os.path.join(SEXT, 'etc/wallpaper_preload/online/theme-OS17-5000-definition-tablet'),
     os.path.join(SEXT, 'etc/wallpaper_preload/online/theme-OS17-5000-photo_frame_clock-tablet'),
-    # Uncompressed Decouping Wallpaper Videos (~68 MB)
-    os.path.join(SYS, 'my_product/decouping_wallpaper/default/liveWallpaper/ivy_1.mp4'),
+    # Unused decouping wallpaper directories (preserve default ColorOS1506 live/static wallpaper)
     os.path.join(SYS, 'my_product/decouping_wallpaper/common/wallpaper_group/ai_camera_movement'),
-    os.path.join(SYS, 'my_product/decouping_wallpaper/common/wallpaper_group/00_ColorOS15/ColorOS1506.mp4'),
-    os.path.join(SYS, 'my_product/decouping_wallpaper/common/wallpaper_group/00_ColorOS15/ColorOS1506_land.mp4'),
     # Mismatched AI models & Covid PCR Plugins (~66.7 MB)
     os.path.join(SYS, 'my_product/etc/aisubsystem/OAA/oaa-oaa_nlp_text_embedding_domestic_sm8850-19927190-3005-pall-rall'),
     os.path.join(SYS, 'my_stock/etc/aisubsystem/Plugin/plugin-pcr_code-187699292-1060-pall.apk'),
@@ -242,7 +244,10 @@ if os.path.exists(os.path.join(SEXT, 'priv-app/Settings/oat')):
 # ==============================================================================
 print("\n[*] Step 3: Quick Unlock & Dynamic PIN Auto-Unlock System...")
 
-# 3a. SystemUI.apk bytecode patch: KeyguardPasswordUtils.getNumericPwdLength
+# 3a. SystemUI.apk bytecode patches for Quick Unlock / dynamic PIN
+#   - KeyguardPasswordUtils.getNumericPwdLength: restore the dynamic length check
+#   - OplusKeyguardAbsKeyInputViewController.isAutoConfirmation: restore the
+#     stock field read so the Settings Quick Unlock switch can enable auto-confirm
 sysui_apk = os.path.join(SEXT, 'priv-app/SystemUI/SystemUI.apk')
 if os.path.exists(sysui_apk):
     import zipfile
@@ -254,11 +259,20 @@ if os.path.exists(sysui_apk):
         dex_start = lh + 30 + fn + ex
         dex = bytearray(apk_data[dex_start : dex_start + info.file_size])
 
-    qu_patch = bytes.fromhex('71003a070000')
-    curr_bytes = dex[0x42f1f4:0x42f1f4+6]
-    if curr_bytes != qu_patch:
-        print(f"  [*] Patching classes3.dex @ 0x42f1f4 from {curr_bytes.hex()} -> {qu_patch.hex()}")
-        dex[0x42f1f4:0x42f1f4+6] = qu_patch
+    def _dex_set(offset, want_hex, label):
+        want = bytes.fromhex(want_hex)
+        cur = bytes(dex[offset:offset + len(want)])
+        if cur == want:
+            print(f"  [*] classes3.dex @ {offset:#x} already {label}.")
+            return False
+        print(f"  [*] classes3.dex @ {offset:#x}: {cur.hex()} -> {want.hex()} ({label})")
+        dex[offset:offset + len(want)] = want
+        return True
+
+    changed = False
+    changed |= _dex_set(0x42f1f4, '71003a070000', 'dynamic PIN length')
+    changed |= _dex_set(0x4208f4, '6200f18f', 'isAutoConfirmation')
+    if changed:
         dex[12:32] = hashlib.sha1(dex[32:]).digest()
         dex[8:12] = struct.pack('<I', zlib.adler32(bytes(dex[12:])) & 0xffffffff)
         apk_data[dex_start : dex_start + len(dex)] = dex
@@ -277,37 +291,86 @@ if os.path.exists(sysui_apk):
 
         open(sysui_apk, 'wb').write(apk_data)
         os.chmod(sysui_apk, 0o644)
-        print("  [+] SystemUI.apk patched: KeyguardPasswordUtils restored to stock dynamic check.")
-    else:
-        print("  [*] SystemUI.apk classes3.dex @ 0x42f1f4 already dynamic (71003a070000).")
+        print("  [+] SystemUI.apk quick-unlock patches applied.")
 
     if os.path.exists(os.path.join(SEXT, 'priv-app/SystemUI/oat')):
         shutil.rmtree(os.path.join(SEXT, 'priv-app/SystemUI/oat'))
 
-# 3b. Install sqlite_query binary helper
-sqlite_bin_src = os.path.join(REPO, 'tools/sqlite_query')
-for dst_bin in [os.path.join(SEXT, 'bin/sqlite_query'), os.path.join(VEND, 'bin/sqlite_query')]:
-    os.makedirs(os.path.dirname(dst_bin), exist_ok=True)
-    shutil.copy2(sqlite_bin_src, dst_bin)
-    os.chmod(dst_bin, 0o755)
-    print(f"  [+] Installed sqlite_query ({os.path.getsize(dst_bin)} bytes) to {dst_bin}")
+# 3b. Patch oplus-services.jar: LockSettingsServiceExtImpl.getLockPasswordMinLength
+#     stops rejecting SystemUI/Settings callers in OplusAuthCheck. This removes
+#     any need for a root daemon polling /data/system/locksettings.db.
+oplus_services = os.path.join(SYS, 'system/framework/oplus-services.jar')
+if not os.path.exists(oplus_services):
+    oplus_services = os.path.join(SYS, 'framework/oplus-services.jar')
+if os.path.isfile(oplus_services):
+    from patch_oplus_services_pin import patch_jar as _patch_oplus_services_jar
+    _patch_oplus_services_jar(oplus_services, oplus_services)
+    os.chmod(oplus_services, 0o644)
 
-# 3c. Install dt2w_service.sh with Dynamic Unlocker daemon & safe fast charging & DT2S
-dt2w_sh_src = os.path.join(REPO, 'packages/dt2w/dt2w_service.sh')
-dt2w_dst = os.path.join(SEXT, 'bin/dt2w_service.sh')
-shutil.copy2(dt2w_sh_src, dt2w_dst)
-os.chmod(dt2w_dst, 0o755)
-print(f"  [+] Installed production dt2w_service.sh ({os.path.getsize(dt2w_dst)} bytes) to {dt2w_dst}")
+# 3c. DT2W / DT2S: the legacy shell helpers are no-op stubs and the init
+#     service is disabled/oneshot. Hardware DT2W is handled by the vendor touch
+#     daemon; lockscreen DT2S by the OEM gesture stack.
+for name, mode in (('dt2w_service.sh', 0o755), ('dt2s.sh', 0o755), ('init.dt2w.rc', 0o644)):
+    src = os.path.join(REPO, 'packages/dt2w', name)
+    dst = os.path.join(SEXT, 'etc/init' if name.endswith('.rc') else 'bin', name)
+    if os.path.isfile(src):
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(src, dst)
+        os.chmod(dst, mode)
+        print(f"  [+] Installed system_ext/{os.path.relpath(dst, SEXT)}")
 
-# 3d. Add persist.sys.ls.ui_type=0 to build.prop
-for bp_path in [os.path.join(SYS, 'system/build.prop'), os.path.join(SYS, 'build.prop'), os.path.join(SEXT, 'etc/build.prop')]:
-    if os.path.exists(bp_path):
-        lines = open(bp_path).readlines()
-        has_prop = any('persist.sys.ls.ui_type' in l for l in lines)
-        if not has_prop:
-            with open(bp_path, 'a') as f:
-                f.write("\n# Dynamic Lockscreen UI (Dynamic 4/6 PIN)\npersist.sys.ls.ui_type=0\n")
-            print(f"  [+] Appended persist.sys.ls.ui_type=0 to {bp_path}")
+# 3d. Vendor touch daemon: re-arm NVT gesture mode every 1 s instead of 10 s.
+daemon_path = os.path.join(VEND, 'bin/dt2w_daemon')
+if os.path.isfile(daemon_path):
+    from patch_dt2w_daemon import patch_bin as _patch_dt2w_daemon
+    _patch_dt2w_daemon(daemon_path, daemon_path)
+    os.chmod(daemon_path, 0o755)
+
+# 3e. Touch idc: the OEM gesture stack owns wake-up; the touch release event
+#     must not count as a wake tap (fixes DT2S waking the device again).
+for idc in (
+    os.path.join(SYS, 'system/usr/idc/NVTCapacitiveTouchScreen.idc'),
+    os.path.join(SYS, 'usr/idc/NVTCapacitiveTouchScreen.idc'),
+    os.path.join(VEND, 'usr/idc/NVTCapacitiveTouchScreen.idc'),
+):
+    if not os.path.isfile(idc):
+        continue
+    lines = open(idc, 'r', encoding='utf-8', errors='surrogateescape').read().splitlines()
+    out, seen = [], set()
+    for ln in lines:
+        key = ln.split('=', 1)[0].strip()
+        if key in ('device.wake', 'touch.wake'):
+            out.append(f"{key} = 0")
+            seen.add(key)
+        else:
+            out.append(ln)
+    for key in ('device.wake', 'touch.wake'):
+        if key not in seen:
+            out.append(f"{key} = 0")
+    open(idc, 'w', encoding='utf-8', errors='surrogateescape').write("\n".join(out) + "\n")
+    os.chmod(idc, 0o644)
+    print(f"  [+] {os.path.relpath(idc, TREES)}: device.wake=0 touch.wake=0")
+
+# 3f. persist.sys.ls.ui_type=1 so SystemUI/Settings read the 4/6-digit mode.
+for bp_path in [
+    os.path.join(SYS, 'system/build.prop'),
+    os.path.join(SYS, 'build.prop'),
+    os.path.join(SEXT, 'etc/build.prop'),
+    os.path.join(TREES, 'my_product/build.prop'),
+    os.path.join(SYS, 'my_product/build.prop'),
+]:
+    if not os.path.exists(bp_path):
+        continue
+    lines = open(bp_path, 'r', encoding='utf-8', errors='surrogateescape').read().splitlines()
+    found = False
+    for i, ln in enumerate(lines):
+        if ln.split('=', 1)[0].strip() == 'persist.sys.ls.ui_type':
+            lines[i] = 'persist.sys.ls.ui_type=1'
+            found = True
+    if not found:
+        lines += ['', '# Dynamic Lockscreen UI (4/6-digit PIN quick unlock)', 'persist.sys.ls.ui_type=1']
+    open(bp_path, 'w', encoding='utf-8', errors='surrogateescape').write("\n".join(lines) + "\n")
+    print(f"  [+] persist.sys.ls.ui_type=1 in {bp_path}")
 
 # ==============================================================================
 # 4. DEVICE CONNECT (OPLUS SYNERGY / MULTI-SCREEN CONNECT)
@@ -340,8 +403,10 @@ feat_xml = os.path.join(SYS, 'my_stock/etc/extension/com.oplus.app-features.xml'
 if os.path.exists(feat_xml):
     f_content = open(feat_xml).read()
     old_tag = '<app_feature name="oplus.software.padconnect.setting.disabled" args="boolean:true"/>'
-    new_tags = '<app_feature name="oplus.software.padconnect.setting.disabled" args="boolean:false"/>
-	<app_feature name="com.oplus.linker.mix.entrance.settings" args="boolean:true"/>'
+    new_tags = (
+        '<app_feature name="oplus.software.padconnect.setting.disabled" args="boolean:false"/>\n'
+        '\t<app_feature name="com.oplus.linker.mix.entrance.settings" args="boolean:true"/>'
+    )
     if old_tag in f_content:
         f_content = f_content.replace(old_tag, new_tags)
         open(feat_xml, 'w').write(f_content)
@@ -417,16 +482,153 @@ if os.path.exists(wifi_src):
         print("  [+] Installed QCA6750 2x2 MIMO & SAR configs.")
 
 # ==============================================================================
-# 8. TELEPHONY & CARRIER CONFIG
+# 8. TELEPHONY, IMS/SMS, SYSTEMUI 5G ICON & DEVICE CONNECT (OPSYNERGY)
 # ==============================================================================
-print("\n[*] Step 8: Telephony & Carrier Configs...")
+print("\n[*] Step 8: Telephony, IMS/SMS, SystemUI 5G Icon & Device Connect...")
+PREBUILT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'prebuilt')
+if not os.path.isdir(PREBUILT):
+    PREBUILT = os.path.join(REPO, 'prebuilt')
+
 tel_src = os.path.join(PKG, '09_cellular_and_telephony/android.hardware.telephony.exclude-euicc.xml')
 if os.path.exists(tel_src):
     tel_dst = os.path.join(VEND, 'etc/permissions/android.hardware.telephony.exclude-euicc.xml')
     os.makedirs(os.path.dirname(tel_dst), exist_ok=True)
     shutil.copy2(tel_src, tel_dst)
     os.chmod(tel_dst, 0o644)
-    print("  [+] Installed android.hardware.telephony.exclude-euicc.xml")
+    print("  [+] Installed android.hardware.telephony.exclude-euicc.xml (PKG)")
+
+vend_perm_pre = os.path.join(PREBUILT, 'vendor/etc/permissions')
+if os.path.isdir(vend_perm_pre):
+    for fname in sorted(os.listdir(vend_perm_pre)):
+        if not fname.endswith('.xml'):
+            continue
+        src = os.path.join(vend_perm_pre, fname)
+        dst = os.path.join(VEND, 'etc/permissions', fname)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(src, dst)
+        os.chmod(dst, 0o644)
+        print(f"  [+] Installed vendor/etc/permissions/{fname}")
+
+for priv_app, apk_name in [
+    ('ims', 'ims.apk'),
+    ('qcrilmsgtunnel', 'qcrilmsgtunnel.apk'),
+    ('SystemUI', 'SystemUI.apk'),
+    ('OplusAppPlatform', 'OplusAppPlatform.apk'),
+    ('OPSynergy', 'OPSynergy.apk'),
+    ('AppndroidStore', 'AppndroidStore.apk'),
+]:
+    src = os.path.join(PREBUILT, 'system_ext/priv-app', priv_app, apk_name)
+    if os.path.isfile(src):
+        app_dir = os.path.join(SEXT, 'priv-app', priv_app)
+        dst = os.path.join(app_dir, apk_name)
+        os.makedirs(app_dir, exist_ok=True)
+        shutil.copy2(src, dst)
+        os.chmod(dst, 0o644)
+        fsv = dst + '.fsv_meta'
+        if os.path.exists(fsv):
+            os.remove(fsv)
+        prof = dst + '.prof'
+        if os.path.exists(prof):
+            os.remove(prof)
+        oat_dir = os.path.join(app_dir, 'oat')
+        if os.path.isdir(oat_dir):
+            shutil.rmtree(oat_dir)
+        print(f"  [+] Installed system_ext/priv-app/{priv_app}/{apk_name} (cleared oat/fsv_meta/prof)")
+
+mac_src = os.path.join(PREBUILT, 'system_ext/etc/selinux/system_ext_mac_permissions.xml')
+if os.path.isfile(mac_src):
+    mac_dst = os.path.join(SEXT, 'etc/selinux/system_ext_mac_permissions.xml')
+    os.makedirs(os.path.dirname(mac_dst), exist_ok=True)
+    shutil.copy2(mac_src, mac_dst)
+    os.chmod(mac_dst, 0o644)
+    print("  [+] Updated system_ext/etc/selinux/system_ext_mac_permissions.xml")
+
+MPROD = os.path.join(TREES, 'my_product')
+for ovl_name in [
+    'CarrierConfigOverlay.23927.apk',
+    'framework_res_overlay.network.23927V.apk',
+    'android_framework_res_overlay.display.product.23927.apk',
+]:
+    src = os.path.join(PREBUILT, 'my_product/overlay', ovl_name)
+    if not os.path.isfile(src):
+        continue
+    for part_dir in ([MPROD] if os.path.isdir(MPROD) else []) + ([PROD] if os.path.isdir(os.path.join(PROD, 'overlay')) else []):
+        dst = os.path.join(part_dir, 'overlay', ovl_name)
+        if part_dir == PROD and not os.path.exists(dst):
+            continue
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(src, dst)
+        os.chmod(dst, 0o644)
+        fsv = dst + '.fsv_meta'
+        if os.path.exists(fsv):
+            os.remove(fsv)
+        print(f"  [+] Installed {os.path.basename(part_dir)}/overlay/{ovl_name}")
+
+# HeyCast.apk (4KB-aligned libed25519.so / native libs for com.oplus.cast:lelinkps)
+heycast_src = os.path.join(PREBUILT, 'my_stock/priv-app/HeyCast/HeyCast.apk')
+if os.path.isfile(heycast_src):
+    for mstock_dir in [os.path.join(TREES, 'my_stock'), os.path.join(SYS, 'my_stock')]:
+        hc_dir = os.path.join(mstock_dir, 'priv-app/HeyCast')
+        if not os.path.isdir(hc_dir):
+            continue
+        dst = os.path.join(hc_dir, 'HeyCast.apk')
+        shutil.copy2(heycast_src, dst)
+        os.chmod(dst, 0o644)
+        if os.path.exists(dst + '.fsv_meta'):
+            os.remove(dst + '.fsv_meta')
+        if os.path.isdir(os.path.join(hc_dir, 'oat')):
+            shutil.rmtree(os.path.join(hc_dir, 'oat'))
+        print(f"  [+] Installed {os.path.relpath(dst, TREES)}")
+
+# Oplus ODMF OPEX library + native casting engine (fixes PadConnect screen cast NoClassDefFoundError)
+for rel_path in [
+    'etc/permissions/com.oplus.odmf.xml',
+    'etc/permissions/privapp-permissions-com.ios27.appstore.xml',
+    'framework/oplusex/com.oplus.odmf/odmf.jar',
+    'lib64/oplusex/com.oplus.odmf/libortc_so.oplus.so',
+    'lib64/oplusex/com.oplus.odmf/libsoundtouch.oplus.so',
+    'lib64/oplusex/com.oplus.odmf/libsoundtouch_jni.oplus.so',
+]:
+    src = os.path.join(PREBUILT, 'system_ext', rel_path)
+    if os.path.isfile(src):
+        dst = os.path.join(SEXT, rel_path)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(src, dst)
+        os.chmod(dst, 0o644)
+        print(f"  [+] Installed system_ext/{rel_path}")
+
+# Boosted AMOLED QDCM display calibration (video1/video11 cont=0.14, sat=1.0, SixZone 1.54x max 679)
+for qdcm in [
+    'qdcm_calib_data_xiaomi_n83_42_02_0b_cphy_nt36532_csot.json',
+    'qdcm_calib_data_xiaomi_n83_35_02_0a_cphy_nt36532_boe.json',
+]:
+    src = os.path.join(PREBUILT, 'odm/etc/display', qdcm)
+    if os.path.isfile(src):
+        dst = os.path.join(ODM, 'etc/display', qdcm)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(src, dst)
+        os.chmod(dst, 0o644)
+        print(f"  [+] Installed odm/etc/display/{qdcm}")
+
+# Default ColorOS1506 static & live wallpaper (my_product/decouping_wallpaper)
+for wp_rel in [
+    'decouping_wallpaper/default/default_wallpaper.webp',
+    'decouping_wallpaper/default/default_wallpaper_lock.webp',
+    'decouping_wallpaper/default/liveWallpaper/ivy_1.mp4',
+    'decouping_wallpaper/default/liveWallpaper/mix_wallpaper_config.json',
+    'decouping_wallpaper/common/product_wallpaper1.webp',
+]:
+    src = os.path.join(PREBUILT, 'my_product', wp_rel)
+    if not os.path.isfile(src):
+        continue
+    for part_dir in ([MPROD] if os.path.isdir(MPROD) else []) + ([os.path.join(SYS, 'my_product')] if os.path.isdir(os.path.join(SYS, 'my_product')) else []):
+        dst = os.path.join(part_dir, wp_rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(src, dst)
+        os.chmod(dst, 0o644)
+        if os.path.exists(dst + '.fsv_meta'):
+            os.remove(dst + '.fsv_meta')
+        print(f"  [+] Installed {os.path.relpath(dst, TREES)}")
 
 # ==============================================================================
 # 9. DT2W KERNEL MODULES & DT2WCTL
@@ -451,6 +653,142 @@ if os.path.exists(ctl_src):
         shutil.copy2(ctl_src, ctl_dst)
         os.chmod(ctl_dst, 0o755)
         print(f"  [+] Installed dt2wctl in {ctl_dst}")
+
+# ==============================================================================
+# 9b. UI FLUIDITY, 120HZ COMPOSITOR, WALT SCHEDULER & FAST-BOOT OPTIMIZATIONS
+# ==============================================================================
+print("\n[*] Step 9b: Applying UI Fluidity, PerformanceManager NPE & Fast-Boot Fixes...")
+
+# Patch framework.jar PerformanceManager.getPerformanceService() null check
+fw_jar = os.path.join(SYS, 'system/framework/framework.jar')
+if not os.path.exists(fw_jar):
+    fw_jar = os.path.join(SYS, 'framework/framework.jar')
+perf_patch_mod = os.path.join(REPO, 'patches/ims_sms_sysui_linker')
+if perf_patch_mod not in sys.path:
+    sys.path.insert(0, perf_patch_mod)
+if os.path.isfile(fw_jar):
+    from patch_framework_perf import patch_framework_jar
+    st = patch_framework_jar(fw_jar, fw_jar)
+    print(f"  [+] framework.jar PerformanceManager null-guard: {st}")
+
+# Install rootless native init rc + post-boot optimizer
+for rel, mode in [
+    ('etc/init/ruan_smooth_boot.rc', 0o644),
+    ('bin/ruan_smooth_postboot.sh', 0o755),
+]:
+    src = os.path.join(PREBUILT, 'system_ext', rel)
+    dst = os.path.join(SEXT, rel)
+    if os.path.isfile(src):
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(src, dst)
+        os.chmod(dst, mode)
+        print(f"  [+] Installed system_ext/{rel}")
+
+# Fix /vendor/bin/init.qti.display_boot.sh (parrot: disable inline UI rotator fallback in landscape)
+disp_boot = os.path.join(VEND, 'bin/init.qti.display_boot.sh')
+if os.path.isfile(disp_boot):
+    txt = open(disp_boot, 'r', encoding='utf-8', errors='surrogateescape').read()
+    if '"parrot")' in txt:
+        head, tail = txt.split('"parrot")', 1)
+        tail_new = tail.replace(
+            'setprop vendor.display.enable_rotator_ui 1',
+            'setprop vendor.display.enable_rotator_ui 0',
+            1,
+        )
+        if tail_new != tail:
+            open(disp_boot, 'w', encoding='utf-8', errors='surrogateescape').write(head + '"parrot")' + tail_new)
+            print("  [+] Patched init.qti.display_boot.sh (parrot: enable_rotator_ui 0)")
+
+# Fix /vendor/bin/init.kernel.post_boot-parrot.sh (keep all 4 Gold cores online + remove -6% WALT boost)
+kern_pb = os.path.join(VEND, 'bin/init.kernel.post_boot-parrot.sh')
+if os.path.isfile(kern_pb):
+    ktxt = open(kern_pb, 'r', encoding='utf-8', errors='surrogateescape').read()
+    repls = [
+        ('echo 2 > /sys/devices/system/cpu/cpu$goldpolicy_id/core_ctl/min_cpus',
+         'echo 4 > /sys/devices/system/cpu/cpu$goldpolicy_id/core_ctl/min_cpus'),
+        ('echo -6 > /sys/devices/system/cpu/cpufreq/policy$goldpolicy_id/walt/boost',
+         'echo 0 > /sys/devices/system/cpu/cpufreq/policy$goldpolicy_id/walt/boost'),
+        ('echo 0 > /sys/devices/system/cpu/cpufreq/policy$goldpolicy_id/walt/rtg_boost_freq',
+         'echo 1497600 > /sys/devices/system/cpu/cpufreq/policy$goldpolicy_id/walt/rtg_boost_freq'),
+        ('echo 1190000 > /sys/devices/system/cpu/cpufreq/policy$goldpolicy_id/walt/hispeed_freq',
+         'echo 1497600 > /sys/devices/system/cpu/cpufreq/policy$goldpolicy_id/walt/hispeed_freq'),
+        ('echo 85 > /sys/devices/system/cpu/cpufreq/policy$goldpolicy_id/walt/hispeed_load',
+         'echo 75 > /sys/devices/system/cpu/cpufreq/policy$goldpolicy_id/walt/hispeed_load'),
+        ('echo 65 > /proc/sys/walt/sched_downmigrate',
+         'echo 55 > /proc/sys/walt/sched_downmigrate'),
+        ('echo 71 > /proc/sys/walt/sched_upmigrate',
+         'echo 68 > /proc/sys/walt/sched_upmigrate'),
+        ('echo 0 > /proc/sys/kernel/sched_util_clamp_min_rt_default',
+         'echo 256 > /proc/sys/kernel/sched_util_clamp_min_rt_default'),
+    ]
+    changed = False
+    for old_s, new_s in repls:
+        if old_s in ktxt:
+            ktxt = ktxt.replace(old_s, new_s)
+            changed = True
+    if changed:
+        open(kern_pb, 'w', encoding='utf-8', errors='surrogateescape').write(ktxt)
+        print("  [+] Patched init.kernel.post_boot-parrot.sh (WALT / core_ctl / RT uclamp)")
+
+def _upsert_props(prop_path, kv_pairs):
+    if not os.path.isfile(prop_path):
+        return
+    keys = {k for k, _ in kv_pairs}
+    lines = open(prop_path, 'r', encoding='utf-8', errors='surrogateescape').read().splitlines()
+    kept = [ln for ln in lines if not ('=' in ln and not ln.lstrip().startswith('#') and ln.split('=', 1)[0].strip() in keys)]
+    kept.append("")
+    kept.append("# Added by ruan fluidity & fast-boot integration")
+    for k, v in kv_pairs:
+        kept.append(f"{k}={v}")
+    open(prop_path, 'w', encoding='utf-8', errors='surrogateescape').write("\n".join(kept) + "\n")
+    print(f"  [+] Updated props in {prop_path}")
+
+vendor_perf_props = [
+    ('ro.vendor.qspm.enable', 'false'),
+    ('vendor.perf.dolphin.enable', 'false'),
+    ('vendor.perf.phr.enable', 'false'),
+    ('vendor.perf.gpu_jank_detect.enable', 'false'),
+    ('vendor.display.enable_rotator_ui', '0'),
+    ('vendor.display.enable_spec_fence', '0'),
+    ('vendor.display.disable_mitigated_fps', '1'),
+    ('vendor.display.enable_dpps_dynamic_fps', '0'),
+    ('vendor.display.enable_optimize_refresh', '0'),
+    ('ro.surface_flinger.max_frame_buffer_acquired_buffers', '3'),
+    ('debug.sf.set_idle_timer_ms', '1100'),
+    ('debug.sf.enable_hwc_vds', '1'),
+    ('debug.sf.latch_unsignaled', '0'),
+    ('debug.sf.enable_transaction_tracing', 'false'),
+    ('debug.hwui.use_hint_manager', 'true'),
+    ('dalvik.vm.heapgrowthlimit', '384m'),
+    ('dalvik.vm.heapsize', '512m'),
+    ('dalvik.vm.heapminfree', '2m'),
+    ('dalvik.vm.heapmaxfree', '16m'),
+]
+sys_perf_props = [
+    ('persist.oplus.display.vrr', '0'),
+    ('debug.sf.defer_refresh_rate_when_off', '1'),
+    ('debug.sf.oplus_display_trace.enable', '0'),
+    ('ro.launcher.depth.overview', 'true'),
+    ('ro.launcher.blur.appLaunch', '0'),
+    ('persist.sys.oplus.material_blur_switch', 'true'),
+    ('ro.surface_flinger.supports_background_blur', '1'),
+    ('ro.surface_flinger.media_panel_bg_blur', '1'),
+    ('ro.oplus.display.disable.volume_blur', '0'),
+    ('persist.sys.sf.disable_blur', '0'),
+    ('persist.sys.sf.disable_blurs', '0'),
+    ('persist.sys.oplus.anim_level', '1'),
+    ('persist.traced.enable', '0'),
+    ('persist.sys.oplus_trace', '0'),
+    ('debug.oplus.systrace_enhance', 'false'),
+    ('persist.sys.ostatsd.enable', '0'),
+]
+_upsert_props(os.path.join(VEND, 'build.prop'), vendor_perf_props)
+_upsert_props(os.path.join(VEND, 'etc/build.prop'), vendor_perf_props)
+_upsert_props(os.path.join(SYS, 'system/build.prop'), sys_perf_props)
+_upsert_props(os.path.join(SYS, 'build.prop'), sys_perf_props)
+_upsert_props(os.path.join(SEXT, 'etc/build.prop'), sys_perf_props)
+_upsert_props(os.path.join(TREES, 'my_product/build.prop'), sys_perf_props)
+_upsert_props(os.path.join(SYS, 'my_product/build.prop'), sys_perf_props)
 
 # ==============================================================================
 # 10. ENFORCE STRICT POSIX PERMISSIONS (0644 files / 0755 dirs / 0755 bins)

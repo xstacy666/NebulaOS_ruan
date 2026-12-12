@@ -39,12 +39,9 @@ rm -rf "$TREES/system_ext/etc/wallpaper_preload/online/theme-OS17-5000-photo_fra
 
 # --- 4. Uncompressed Decouping Wallpaper Videos (~68 MB) ---
 # NOTE: Dynamic weather wallpaper (weather.coz2) is preserved!
-echo "[4/8] Purging uncompressed decouping live wallpaper videos..."
-rm -f "$TREES/system/my_product/decouping_wallpaper/default/liveWallpaper/ivy_1.mp4"
+echo "[4/8] Purging unused decouping live wallpaper videos (keeping default ColorOS1506 ivy_1.mp4)..."
 rm -rf "$TREES/system/my_product/decouping_wallpaper/common/wallpaper_group/ai_camera_movement"
-rm -f "$TREES/system/my_product/decouping_wallpaper/common/wallpaper_group/00_ColorOS15/ColorOS1506.mp4"
-rm -f "$TREES/system/my_product/decouping_wallpaper/common/wallpaper_group/00_ColorOS15/ColorOS1506_land.mp4"
-rm -f "$TREES/system/my_product/cust/CN/media/speechassist/video/"*.mp4 2>/dev/null || true
+rm -f "$TREES/system/my_product/decouping_wallpaper/cust/CN/media/speechassist/video/"*.mp4 2>/dev/null || true
 
 # --- 5. Chinese AI Models, Mismatched SM8850 Models & Legacy PCR Plugins (~66.7 MB) ---
 echo "[5/8] Purging mismatched AI models & COVID-19 PCR scanning plugins..."
